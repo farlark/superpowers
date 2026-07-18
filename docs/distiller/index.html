@@ -1,0 +1,771 @@
+<title>Superpowers 精煉台 · Distiller</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#eceef2; --panel:#f6f7f9; --panel-2:#ffffff; --ink:#161a22; --ink-soft:#4a5160;
+    --ink-faint:#7a8296; --line:#d5d9e0; --line-soft:#e3e6ec;
+    --accent:#4a5bd4; --accent-soft:#e7e9fb; --accent-ink:#2f3ba8;
+    --core:#b7820a; --core-bg:#f7edcf; --core-line:#e6cd86;
+    --generic:#6d7688; --generic-bg:#e6e9ef; --generic-line:#cfd4dd;
+    --good:#2f7d5b; --shadow:0 1px 2px rgba(20,24,34,.06),0 6px 20px rgba(20,24,34,.05);
+    --mono:ui-monospace,"SFMono-Regular","JetBrains Mono","Cascadia Code",Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",Roboto,sans-serif;
+    --r:10px;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0d1017; --panel:#141824; --panel-2:#1a1f2d; --ink:#e7eaf1; --ink-soft:#b0b7c6;
+      --ink-faint:#7c8598; --line:#2a3040; --line-soft:#222736;
+      --accent:#8a97f5; --accent-soft:#242a44; --accent-ink:#aab4f8;
+      --core:#e8b13d; --core-bg:#33290f; --core-line:#5c4a1c;
+      --generic:#9099ab; --generic-bg:#232838; --generic-line:#333a4c;
+      --good:#5cc492; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 26px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"]{
+    --bg:#eceef2; --panel:#f6f7f9; --panel-2:#ffffff; --ink:#161a22; --ink-soft:#4a5160;
+    --ink-faint:#7a8296; --line:#d5d9e0; --line-soft:#e3e6ec;
+    --accent:#4a5bd4; --accent-soft:#e7e9fb; --accent-ink:#2f3ba8;
+    --core:#b7820a; --core-bg:#f7edcf; --core-line:#e6cd86;
+    --generic:#6d7688; --generic-bg:#e6e9ef; --generic-line:#cfd4dd;
+    --good:#2f7d5b; --shadow:0 1px 2px rgba(20,24,34,.06),0 6px 20px rgba(20,24,34,.05);
+  }
+  :root[data-theme="dark"]{
+    --bg:#0d1017; --panel:#141824; --panel-2:#1a1f2d; --ink:#e7eaf1; --ink-soft:#b0b7c6;
+    --ink-faint:#7c8598; --line:#2a3040; --line-soft:#222736;
+    --accent:#8a97f5; --accent-soft:#242a44; --accent-ink:#aab4f8;
+    --core:#e8b13d; --core-bg:#33290f; --core-line:#5c4a1c;
+    --generic:#9099ab; --generic-bg:#232838; --generic-line:#333a4c;
+    --good:#5cc492; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 26px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;
+    -webkit-font-smoothing:antialiased;}
+  a{color:var(--accent-ink)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  /* ---- Masthead ---- */
+  header.top{border-bottom:1px solid var(--line);background:
+    linear-gradient(180deg,var(--panel),transparent);}
+  .mast{padding:34px 0 22px}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--accent-ink);display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .eyebrow::before{content:"";width:26px;height:2px;background:var(--accent);display:inline-block}
+  h1{margin:0;font-size:clamp(30px,5vw,46px);letter-spacing:-.02em;line-height:1.02;
+    text-wrap:balance;font-weight:800}
+  h1 .zh{display:block;font-size:.5em;font-weight:650;color:var(--ink-soft);letter-spacing:.02em;margin-top:8px}
+  .lede{margin:16px 0 0;max-width:64ch;color:var(--ink-soft);font-size:15.5px}
+  .lede b{color:var(--ink);font-weight:650}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-family:var(--mono);
+    font-size:12px;color:var(--ink-faint)}
+  .meta-row span b{color:var(--core);font-weight:600}
+  .meta-row span i{color:var(--generic);font-style:normal;font-weight:600}
+
+  /* legend */
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .lg{display:flex;gap:9px;align-items:flex-start;padding:10px 13px;border:1px solid var(--line);
+    border-radius:var(--r);background:var(--panel-2);max-width:460px;flex:1 1 300px}
+  .lg .tag{margin-top:1px}
+  .lg p{margin:0;font-size:12.5px;color:var(--ink-soft)}
+  .lg p b{color:var(--ink)}
+
+  /* ---- Toolbar ---- */
+  .toolbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 86%,transparent);
+    backdrop-filter:blur(9px);border-bottom:1px solid var(--line);}
+  .tb-inner{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:11px 0}
+  .progress{flex:1 1 260px;min-width:220px}
+  .pbar{height:8px;border-radius:99px;background:var(--line-soft);overflow:hidden;position:relative}
+  .pbar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--core));
+    transition:width .35s cubic-bezier(.2,.7,.2,1)}
+  .pnum{font-family:var(--mono);font-size:11.5px;color:var(--ink-faint);margin-top:5px;
+    display:flex;gap:12px;flex-wrap:wrap}
+  .pnum b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .pnum .c{color:var(--core)} .pnum .g{color:var(--generic)}
+  .search{position:relative;flex:1 1 180px}
+  .search input{width:100%;font-family:var(--sans);font-size:13.5px;padding:8px 12px 8px 32px;
+    border:1px solid var(--line);border-radius:8px;background:var(--panel-2);color:var(--ink)}
+  .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);opacity:.5}
+  .segwrap{display:flex;gap:4px;background:var(--panel-2);border:1px solid var(--line);
+    padding:3px;border-radius:9px}
+  .seg{font-family:var(--mono);font-size:11.5px;letter-spacing:.02em;border:0;background:transparent;
+    color:var(--ink-soft);padding:6px 10px;border-radius:6px;cursor:pointer;white-space:nowrap}
+  .seg[aria-pressed="true"]{background:var(--accent);color:#fff}
+  :root[data-theme="dark"] .seg[aria-pressed="true"]{color:#0d1017}
+  @media (prefers-color-scheme:dark){.seg[aria-pressed="true"]{color:#0d1017}}
+  .btn{font-family:var(--mono);font-size:11.5px;border:1px solid var(--line);background:var(--panel-2);
+    color:var(--ink);padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{border-color:var(--accent)}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  :root[data-theme="dark"] .btn.primary{color:#0d1017}
+  @media (prefers-color-scheme:dark){.btn.primary{color:#0d1017}}
+  .btn.ghost{background:transparent}
+
+  /* ---- Content ---- */
+  main{padding:26px 0 90px}
+  .section{margin-bottom:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);
+    box-shadow:var(--shadow);overflow:hidden;scroll-margin-top:150px}
+  .sec-head{display:flex;align-items:flex-start;gap:14px;padding:16px 18px;cursor:pointer;
+    background:var(--panel);border-bottom:1px solid transparent;transition:border-color .2s}
+  .section.open .sec-head{border-bottom-color:var(--line-soft)}
+  .sec-idx{font-family:var(--mono);font-size:12px;color:var(--ink-faint);padding-top:4px;
+    min-width:26px;font-variant-numeric:tabular-nums}
+  .sec-title{flex:1;min-width:0}
+  .sec-title h2{margin:0;font-size:17px;letter-spacing:-.01em;font-weight:700;
+    display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
+  .sec-title h2 .zh{font-size:14px;color:var(--ink-soft);font-weight:600}
+  .sec-title .purpose{margin:5px 0 0;font-size:12.5px;color:var(--ink-faint);line-height:1.45}
+  .sec-title .purpose .zh{color:var(--ink-soft)}
+  .sec-side{display:flex;align-items:center;gap:12px;padding-top:2px}
+  .sec-count{font-family:var(--mono);font-size:11px;color:var(--ink-faint);text-align:right;
+    white-space:nowrap;font-variant-numeric:tabular-nums}
+  .sec-count b{color:var(--core)} .sec-count i{color:var(--generic);font-style:normal}
+  .chev{transition:transform .22s;opacity:.55;flex-shrink:0}
+  .section.open .chev{transform:rotate(90deg)}
+  .sec-tools{display:flex;gap:6px;padding:0 18px 12px 58px;flex-wrap:wrap}
+  .section:not(.open) .rows,.section:not(.open) .sec-tools{display:none}
+  .mini{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);background:transparent;
+    border:1px solid var(--line-soft);border-radius:6px;padding:4px 8px;cursor:pointer}
+  .mini:hover{border-color:var(--accent);color:var(--accent-ink)}
+
+  .rows{padding:4px 0 8px}
+  .row{display:flex;gap:13px;padding:11px 18px 11px 58px;cursor:pointer;position:relative;
+    align-items:flex-start;transition:background .12s}
+  .row + .row{border-top:1px solid var(--line-soft)}
+  .row:hover{background:var(--panel-2)}
+  .row.on{background:var(--accent-soft)}
+  .row.on:hover{background:var(--accent-soft)}
+  .cbx{flex-shrink:0;width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line);
+    background:var(--panel-2);margin-top:1px;display:grid;place-items:center;transition:all .15s}
+  .row.on .cbx{background:var(--accent);border-color:var(--accent)}
+  .cbx svg{opacity:0;transform:scale(.6);transition:all .15s}
+  .row.on .cbx svg{opacity:1;transform:scale(1)}
+  .rc{flex:1;min-width:0}
+  .rc .en{font-size:13.5px;color:var(--ink);font-weight:520}
+  .rc .zh{font-size:13px;color:var(--ink-soft);margin-top:3px}
+  .row.on .rc .en{color:var(--accent-ink)}
+  .tag{flex-shrink:0;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;font-weight:600;
+    padding:3px 7px;border-radius:5px;text-transform:uppercase;margin-top:2px;border:1px solid}
+  .tag.core{color:var(--core);background:var(--core-bg);border-color:var(--core-line)}
+  .tag.generic{color:var(--generic);background:var(--generic-bg);border-color:var(--generic-line)}
+
+  .empty{text-align:center;padding:60px 20px;color:var(--ink-faint);font-family:var(--mono);font-size:13px}
+
+  /* nav */
+  .jump{position:fixed;right:max(16px,calc(50vw - 560px));bottom:20px;z-index:40;display:flex;
+    flex-direction:column;gap:8px;align-items:flex-end}
+  .fab{border:1px solid var(--line);background:var(--panel-2);box-shadow:var(--shadow);
+    border-radius:11px;font-family:var(--mono);font-size:12px;padding:11px 15px;cursor:pointer;
+    color:var(--ink);display:inline-flex;gap:8px;align-items:center}
+  .fab.go{background:var(--core);color:#241a02;border-color:var(--core)}
+  .fab:hover{border-color:var(--accent)}
+
+  /* modal */
+  .modal{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:20px;
+    background:rgba(8,10,16,.55);backdrop-filter:blur(3px)}
+  .modal.show{display:grid}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+    width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+  .card-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+  .card-head h3{margin:0;font-size:16px;font-weight:700;flex:1}
+  .card-head .sub{font-family:var(--mono);font-size:11px;color:var(--ink-faint)}
+  .card-tabs{display:flex;gap:4px;padding:12px 20px 0}
+  .card-body{padding:14px 20px 20px;overflow:auto}
+  pre{margin:0;background:var(--panel-2);border:1px solid var(--line-soft);border-radius:10px;
+    padding:14px;overflow:auto;font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--ink);
+    white-space:pre-wrap;word-break:break-word}
+  .x{margin-left:auto;border:0;background:transparent;color:var(--ink-faint);font-size:22px;cursor:pointer;
+    line-height:1;padding:2px 6px}
+  .theme-tgl{position:fixed;top:12px;right:max(14px,calc(50vw - 528px));z-index:35;width:34px;height:34px;
+    border-radius:9px;border:1px solid var(--line);background:var(--panel-2);cursor:pointer;
+    display:grid;place-items:center;color:var(--ink-soft)}
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--ink-faint);font-size:12px}
+  footer code{font-family:var(--mono);background:var(--panel);padding:1px 6px;border-radius:5px;border:1px solid var(--line-soft)}
+  @media (max-width:640px){
+    .row,.sec-tools{padding-left:18px} .sec-idx{display:none}
+    .jump{right:14px} .theme-tgl{right:12px}
+    .rc .en{font-size:14px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<button class="theme-tgl" id="themeBtn" title="切換主題 / Toggle theme" aria-label="Toggle theme">◑</button>
+
+<header class="top">
+  <div class="wrap mast">
+    <div class="eyebrow">Superpowers v6.1.1 · Distillation Console</div>
+    <h1>Superpowers 精煉台<span class="zh">勾選你真正需要的重點，煉出你自己的精簡 plugin</span></h1>
+    <p class="lede">
+      <b>EN.</b> Every essential point from all 14 Superpowers skills — plus how the plugin boots —
+      distilled to one checkable line each. Tick what carries real signal for you, drop the rest,
+      and export a lean spec to build your own superpowers-like plugin.<br>
+      <b>中文.</b> 把 14 個 skill 的每個重點（去掉贅述）各濃縮成一條，並附上外掛的運作機制。
+      勾選你認為真正重要的，剔除不需要的，最後<b>匯出精簡版</b>，作為打造你自己 plugin 的基礎。
+    </p>
+    <div class="legend">
+      <div class="lg"><span class="tag core">Core</span>
+        <p><b>核心 · 建議保留。</b> Non-obvious discipline or workflow an LLM won't do on its own.
+          LLM 靠自己不會做到的紀律／流程——通常值得留下。</p></div>
+      <div class="lg"><span class="tag generic">Generic</span>
+        <p><b>通用 · 可精簡候選。</b> Knowledge an LLM already has; often trimmable to save tokens.
+          LLM 本來就具備的常識，多半可刪減以省 token。</p></div>
+    </div>
+    <div class="meta-row" id="metaRow"></div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap tb-inner">
+    <div class="progress">
+      <div class="pbar"><i id="pfill"></i></div>
+      <div class="pnum" id="pnum"></div>
+    </div>
+    <div class="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="q" type="search" placeholder="搜尋 / Search…" autocomplete="off">
+    </div>
+    <div class="segwrap" role="group" aria-label="filter">
+      <button class="seg" data-f="all" aria-pressed="true">All</button>
+      <button class="seg" data-f="core" aria-pressed="false">Core</button>
+      <button class="seg" data-f="generic" aria-pressed="false">Generic</button>
+      <button class="seg" data-f="sel" aria-pressed="false">Picked</button>
+    </div>
+    <button class="btn ghost" id="allCore">✦ 全選 Core</button>
+    <button class="btn ghost" id="clearAll">清空</button>
+    <button class="btn primary" id="exportBtn">匯出 Export</button>
+  </div>
+</div>
+
+<main class="wrap"><div id="list"></div>
+  <div class="empty" id="empty" style="display:none">沒有符合的項目 / No matching items</div>
+</main>
+
+<div class="jump">
+  <button class="fab" id="expandBtn" title="展開/收合全部">⇅ 全部</button>
+  <button class="fab go" id="topBtn" title="回到頂端">↑ Top</button>
+</div>
+
+<div class="modal" id="modal">
+  <div class="card">
+    <div class="card-head">
+      <h3>匯出精簡版 · Export lean spec</h3>
+      <span class="sub" id="exportCount"></span>
+      <button class="x" id="closeModal">×</button>
+    </div>
+    <div class="card-tabs segwrap" style="margin:12px 20px 0;width:max-content">
+      <button class="seg" data-t="md" aria-pressed="true">Markdown</button>
+      <button class="seg" data-t="json" aria-pressed="false">JSON</button>
+      <button class="seg" data-t="skill" aria-pressed="false">SKILL.md 骨架</button>
+    </div>
+    <div class="card-body">
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <button class="btn primary" id="copyBtn">⧉ 複製 Copy</button>
+        <button class="btn" id="dlBtn">⤓ 下載 Download</button>
+      </div>
+      <pre id="out"></pre>
+    </div>
+  </div>
+</div>
+
+<footer><div class="wrap">
+  Source · <a href="https://github.com/obra/superpowers">obra/superpowers</a> v6.1.1 (MIT, Jesse Vincent).
+  本頁為分析與精煉工具，勾選狀態存於瀏覽器 <code>localStorage</code>。
+  提示：Core 是機制與紀律的骨幹；Generic 多為 LLM 已內建的常識，最適合下刀精簡。
+</div></footer>
+
+<script>
+const DATA = [
+ {id:"mechanics", en:"Plugin Mechanics", zh:"外掛運作機制",
+  purpose_en:"How Superpowers boots and makes skills fire automatically — the scaffold for your own plugin.",
+  purpose_zh:"Superpowers 如何啟動、如何讓 skill 自動觸發——這是你自建 plugin 的骨架。",
+  points:[
+   {t:"core",en:"A SessionStart hook injects the using-superpowers skill into every session, so skills are active from message one.",zh:"SessionStart hook 在每次對話開場注入 using-superpowers，讓 skill 從第一則訊息就生效。"},
+   {t:"core",en:"Each skill is a SKILL.md whose frontmatter description holds when-to-use triggers only — that is what the agent matches on.",zh:"每個 skill 是一個 SKILL.md，frontmatter 的 description 只寫「何時使用」的觸發詞——agent 靠它比對。"},
+   {t:"core",en:"Skills load on demand via the Skill tool and reference each other by name (never @-links, which force-load and burn context).",zh:"Skill 透過 Skill 工具按需載入、彼此以名稱互相引用（不用 @ 連結，那會強制載入並吃掉 context）。"},
+   {t:"core",en:"using-superpowers is the master gate: check for an applicable skill before ANY action, even a question.",zh:"using-superpowers 是總閘門：做任何動作（連提問）之前，先檢查有無適用 skill。"},
+   {t:"generic",en:"The hook emits platform-specific JSON (Claude Code / Cursor / Codex) so the same plugin works across harnesses.",zh:"hook 依平台輸出對應 JSON（Claude Code／Cursor／Codex），讓同一個 plugin 跨環境通用。"},
+  ]},
+
+ {id:"using-superpowers", en:"using-superpowers", zh:"使用超能力（總則）",
+  purpose_en:"Establishes how the agent finds and invokes skills, before responding.",
+  purpose_zh:"規定 agent 在回應前如何尋找並啟用 skill。",
+  points:[
+   {t:"core",en:"If there's even a 1% chance a skill applies, you MUST invoke it — non-negotiable.",zh:"只要有 1% 機會某 skill 適用，就一定要啟用——沒有討價空間。"},
+   {t:"core",en:"Invoke relevant skills BEFORE any response or action, including clarifying questions.",zh:"在任何回應或動作（含澄清提問）之前先啟用相關 skill。"},
+   {t:"core",en:"Skill check precedes exploring the codebase or checking git/files.",zh:"檢查 skill 要排在探索程式碼、看 git／檔案之前。"},
+   {t:"core",en:"Before entering plan mode, invoke the brainstorming skill first.",zh:"進入 plan 模式前，先啟用 brainstorming skill。"},
+   {t:"core",en:"Announce \"Using [skill] to [purpose]\", then follow it exactly.",zh:"先宣告「Using [skill] to [purpose]」，再完全照著做。"},
+   {t:"core",en:"If the skill has a checklist, create one todo per item.",zh:"skill 若附檢查清單，就每一項開一個 todo。"},
+   {t:"core",en:"Process skills come first (they set the approach); implementation skills carry it out.",zh:"流程型 skill 先行（定方向），實作型 skill 隨後執行。"},
+   {t:"core",en:"Re-read the current skill version each time; skills evolve — don't rely on memory.",zh:"每次重讀當前版本的 skill；skill 會演進，別靠記憶。"},
+   {t:"core",en:"Red-flag rationalizations (\"just a simple question\", \"explore first\") mean STOP and check.",zh:"出現「只是簡單問題」「先探索一下」這類合理化念頭，就是該停下來檢查的警訊。"},
+   {t:"core",en:"A subagent dispatched for one specific task should ignore this gate.",zh:"被指派單一任務的 subagent 應忽略這道總閘門。"},
+   {t:"generic",en:"User instructions (CLAUDE.md, direct requests) take precedence over skills.",zh:"使用者指示（CLAUDE.md、直接要求）優先於 skill。"},
+   {t:"generic",en:"Read your harness's platform reference for exact tool-mapping (Codex/Pi/Antigravity).",zh:"依你的執行環境讀對應的工具對照表（Codex／Pi／Antigravity）。"},
+  ]},
+
+ {id:"brainstorming", en:"brainstorming", zh:"腦力激盪（先定設計）",
+  purpose_en:"Turn raw ideas into an approved design spec through dialogue — before any code.",
+  purpose_zh:"透過對話把粗略想法變成「經核可的設計規格」——動手寫程式之前。",
+  points:[
+   {t:"core",en:"Hard gate: never write code or invoke implementation skills until the user approves a design.",zh:"硬性關卡：使用者核可設計前，絕不寫程式或啟用實作型 skill。"},
+   {t:"core",en:"\"Too simple to need a design\" is an anti-pattern; every project gets a design, however short.",zh:"「太簡單不用設計」是反模式；再小的專案也要有設計，哪怕很短。"},
+   {t:"core",en:"Ask clarifying questions one at a time, one per message.",zh:"澄清問題一次只問一個、一則訊息一題。"},
+   {t:"core",en:"If the request spans multiple independent subsystems, flag it and decompose before refining details.",zh:"若需求橫跨多個獨立子系統，先點出並拆解，再細化細節。"},
+   {t:"core",en:"Terminal state is invoking writing-plans only — never jump to frontend-design/mcp-builder etc.",zh:"唯一的結束動作是啟用 writing-plans——不可直接跳到 frontend-design／mcp-builder 等。"},
+   {t:"core",en:"Save the spec to docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md and commit it.",zh:"把規格存到 docs/superpowers/specs/YYYY-MM-DD-<主題>-design.md 並提交。"},
+   {t:"core",en:"After writing the spec, run a fresh-eyes self-review (placeholders, contradictions, scope, ambiguity) and fix inline.",zh:"寫完規格後以「新眼光」自審（佔位符、矛盾、範圍、含糊）並就地修正。"},
+   {t:"core",en:"Add an explicit user-review gate on the written spec before proceeding.",zh:"在繼續前，對成文規格加一道明確的使用者審查關卡。"},
+   {t:"core",en:"Offer the visual/browser companion just-in-time, as its own isolated message, then wait.",zh:"只在恰當時機、以獨立訊息提供視覺／瀏覽器輔助，然後等待回覆。"},
+   {t:"generic",en:"Explore project context (files, docs, recent commits) before proposing changes.",zh:"提方案前先了解專案脈絡（檔案、文件、近期 commit）。"},
+   {t:"generic",en:"Prefer multiple-choice questions over open-ended when possible.",zh:"能用選擇題就別用開放題。"},
+   {t:"generic",en:"Propose 2-3 approaches with trade-offs, leading with your recommendation.",zh:"提出 2–3 個方案並列出取捨，先講你的推薦。"},
+   {t:"generic",en:"Scale each design section to its complexity; get approval after each section.",zh:"每個設計段落按複雜度伸縮，逐段取得核可。"},
+   {t:"generic",en:"Apply YAGNI — remove unnecessary features; design isolated units with clear interfaces.",zh:"套用 YAGNI 刪掉不必要功能；把單元設計成職責單一、介面清楚。"},
+  ]},
+
+ {id:"writing-plans", en:"writing-plans", zh:"撰寫實作計畫",
+  purpose_en:"Turn an approved spec into a bite-sized, self-contained, TDD plan a context-free engineer can execute.",
+  purpose_zh:"把核可的規格變成小步、自足、TDD 的計畫，讓毫無脈絡的工程師也能照做。",
+  points:[
+   {t:"core",en:"Write the plan assuming the engineer has zero codebase context and questionable taste.",zh:"假設執行者完全沒有程式庫脈絡、品味也不可靠，據此撰寫。"},
+   {t:"core",en:"Right-size tasks: the smallest unit that carries its own test cycle and merits a reviewer gate.",zh:"任務切到剛好：能自帶一輪測試、值得一道審查關卡的最小單位。"},
+   {t:"core",en:"Break each task into 2–5 minute single-action steps (write failing test, run, implement, run, commit).",zh:"每個任務拆成 2–5 分鐘的單一動作步驟（寫失敗測試→跑→實作→跑→commit）。"},
+   {t:"core",en:"Each task ends with an independently testable deliverable.",zh:"每個任務結束時要有可獨立驗證的交付物。"},
+   {t:"core",en:"Give each task an Interfaces block (Consumes/Produces) with exact signatures — implementers see only their task.",zh:"每個任務附 Interfaces 區塊（吃什麼／產出什麼）與精確簽名——執行者只看得到自己那一段。"},
+   {t:"core",en:"No placeholders — TBD/TODO/\"add error handling\"/\"similar to Task N\" are plan failures.",zh:"零佔位符——TBD／TODO／「加上錯誤處理」／「類似 Task N」都算計畫失敗。"},
+   {t:"core",en:"Repeat code rather than cross-referencing, since tasks may be read out of order.",zh:"寧可重複貼程式碼也別互相參照，因為任務可能被跳著讀。"},
+   {t:"core",en:"Every code step shows the actual complete code and exact commands with expected output.",zh:"每個程式步驟都要有完整的實際程式碼、精確指令與預期輸出。"},
+   {t:"core",en:"Include a Global Constraints section with spec-wide rules copied verbatim.",zh:"放一個 Global Constraints 區塊，逐字照抄整份規格的通則。"},
+   {t:"core",en:"Save plans to docs/superpowers/plans/YYYY-MM-DD-<feature>.md; end with an execution handoff (Subagent-Driven recommended).",zh:"計畫存到 docs/superpowers/plans/YYYY-MM-DD-<功能>.md；結尾交棒（建議走 Subagent-Driven）。"},
+   {t:"generic",en:"Map the file structure first; one responsibility per file, files that change together live together.",zh:"先規劃檔案結構；一檔一職責，會一起改的放一起。"},
+   {t:"generic",en:"Apply DRY, YAGNI, TDD and frequent commits; split multi-subsystem specs into separate plans.",zh:"套用 DRY／YAGNI／TDD、勤 commit；跨子系統的規格拆成多份計畫。"},
+  ]},
+
+ {id:"executing-plans", en:"executing-plans", zh:"執行計畫",
+  purpose_en:"Load a plan, review it critically, execute exactly, and stop rather than guess when blocked.",
+  purpose_zh:"載入計畫、先批判性檢視、精確執行，卡住時寧可停下也不亂猜。",
+  points:[
+   {t:"core",en:"Review the plan critically first and raise concerns before starting.",zh:"開工前先批判性檢視計畫，提出疑慮。"},
+   {t:"core",en:"Prefer subagent-driven-development when subagents are available; tell the partner it works better that way.",zh:"有 subagent 就優先走 subagent-driven-development，並告知夥伴這樣效果更好。"},
+   {t:"core",en:"Never start implementation on main/master without explicit user consent.",zh:"未經明確同意，絕不在 main/master 上開始實作。"},
+   {t:"core",en:"Invoke the sub-skills the plan names, at the points it names them.",zh:"在計畫指定的位置，啟用它指名的子 skill。"},
+   {t:"core",en:"After all tasks, invoke finishing-a-development-branch to close out the work.",zh:"所有任務完成後，啟用 finishing-a-development-branch 收尾。"},
+   {t:"generic",en:"Create todos from plan items; follow each step exactly and run every specified verification.",zh:"依計畫項目建 todo；每步照做、跑完所有指定驗證。"},
+   {t:"generic",en:"Stop immediately on blockers (missing dep, failing test, unclear step) and ask instead of guessing.",zh:"遇到阻礙（缺依賴、測試失敗、步驟不清）立刻停下發問，不要用猜的。"},
+  ]},
+
+ {id:"subagent-driven-development", en:"subagent-driven-development", zh:"子代理驅動開發",
+  purpose_en:"Execute a plan by dispatching a fresh implementer subagent per task, reviewing each, then a whole-branch review.",
+  purpose_zh:"每個任務派一個全新的實作 subagent、逐一審查，最後對整條分支做總審。",
+  points:[
+   {t:"core",en:"Fresh subagent per task; never let it inherit your session context or history.",zh:"每任務用全新 subagent，絕不讓它繼承你的對話脈絡或歷史。"},
+   {t:"core",en:"Loop per task: implement → task review (spec + quality) → fix loop → mark complete; broad review only at the end.",zh:"每任務循環：實作→任務審查（規格＋品質）→修正迴圈→標記完成；總審留到最後。"},
+   {t:"core",en:"Execute the whole plan continuously — don't pause to check in between tasks.",zh:"整份計畫一氣呵成，任務之間不要停下來回報等待。"},
+   {t:"core",en:"Pre-flight scan the plan for internal/constraint conflicts and batch them to the human before starting.",zh:"開工前先掃計畫的內部／約束衝突，彙整一次丟給人類再開始。"},
+   {t:"core",en:"Where plan and review rubric conflict (a plan-mandated defect), the human decides — don't auto-resolve.",zh:"當計畫與審查準則衝突（計畫硬性要求的缺陷），交人類定奪，別自行了斷。"},
+   {t:"core",en:"Always specify the subagent model explicitly; omitting it inherits the expensive session model.",zh:"一律明確指定 subagent 的模型；不指定會沿用昂貴的 session 模型。"},
+   {t:"core",en:"Turn count beats token price: cheapest models take 2–3× turns — use a mid-tier as the reviewer/implementer floor.",zh:"回合數比單價更關鍵：最便宜的模型要多花 2–3 倍回合——審查／實作至少用中階。"},
+   {t:"core",en:"Handle four implementer statuses distinctly: DONE, DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED.",zh:"分別處理實作者的四種狀態：完成、有疑慮完成、需補脈絡、受阻。"},
+   {t:"core",en:"Never force the same model to retry a BLOCKED task without changing something.",zh:"別在什麼都沒改的情況下，硬要同一個模型重試 BLOCKED 任務。"},
+   {t:"core",en:"Resolve reviewer \"⚠️ cannot verify from diff\" items yourself — you hold the cross-task context.",zh:"審查者標「無法從 diff 判定」的項目由你自己解決——跨任務脈絡在你手上。"},
+   {t:"core",en:"Never tell a reviewer what not to flag, or pre-rate a finding's severity.",zh:"絕不告訴審查者「不要挑什麼」，也不先幫發現定嚴重度。"},
+   {t:"core",en:"Hand the reviewer the diff as a file via review-package BASE HEAD; use the recorded BASE, never HEAD~1.",zh:"用 review-package BASE HEAD 把 diff 做成檔案交給審查者；用記錄的 BASE，別用 HEAD~1。"},
+   {t:"core",en:"Copy binding global constraints verbatim (exact values/formats) into the reviewer prompt.",zh:"把有約束力的全域限制（精確數值／格式）逐字複製進審查者的 prompt。"},
+   {t:"core",en:"For final-review findings, dispatch ONE fix subagent with the full list — not one fixer per finding.",zh:"總審的發現用「一個修正 subagent 帶整份清單」，不要一項派一個。"},
+   {t:"core",en:"Every fix dispatch re-runs the covering tests and reports results before re-review; name the test files.",zh:"每次派修正都要重跑對應測試、回報結果再複審；點名是哪些測試檔。"},
+   {t:"core",en:"Track progress in a durable ledger file (.superpowers/sdd/progress.md), not just todos — it survives compaction.",zh:"用持久帳本檔（.superpowers/sdd/progress.md）追進度，別只靠 todo——它能撐過 context 壓縮。"},
+   {t:"core",en:"After compaction/resume, trust the ledger and git log over recollection; never re-dispatch completed tasks.",zh:"壓縮／續跑後，信帳本與 git log 而非記憶；已完成的任務絕不重派。"},
+   {t:"core",en:"Never dispatch multiple implementer subagents in parallel (file conflicts).",zh:"絕不平行派多個實作 subagent（會檔案衝突）。"},
+   {t:"core",en:"Move bulk artifacts (task brief, report, diff) as files, not pasted text, to preserve context.",zh:"大塊產物（任務簡報、報告、diff）以檔案傳遞而非貼文字，省 context。"},
+   {t:"core",en:"Require both verdicts per task — spec compliance AND code quality; reject a report missing either.",zh:"每任務要兩份裁決——規格符合＋程式品質；缺一就退件。"},
+   {t:"core",en:"Implementer escalates rather than guesses: \"bad work is worse than no work,\" no penalty for escalating.",zh:"實作者寧可升級求助也不亂猜：「爛成果比沒成果更糟」，求助不扣分。"},
+   {t:"core",en:"Reviewer treats the implementer's report as unverified claims; a stated rationale never downgrades a finding.",zh:"審查者把實作者報告當「未證實的宣稱」；再多說詞也不能降級一個發現。"},
+   {t:"core",en:"Reviewer: diff context lines ARE the changed files — don't Read files separately unless a hunk is cut off.",zh:"審查者：diff 的上下文行就是被改的檔案——除非 hunk 被截斷，否則別另外讀檔。"},
+   {t:"generic",en:"Match model power to task: cheap for mechanical, standard for integration, top for architecture.",zh:"模型能力對應任務：機械式用便宜、整合用標準、架構用頂級。"},
+   {t:"generic",en:"Implementer follows TDD, writes tests, verifies, commits, self-reviews (self-review ≠ real review).",zh:"實作者走 TDD、寫測試、驗證、commit、自審（自審不等於正式審查）。"},
+   {t:"generic",en:"Categorize findings Critical/Important/Minor by real severity and cite file:line; review is read-only.",zh:"發現按真實嚴重度分 Critical／Important／Minor 並註明 file:line；審查唯讀。"},
+  ]},
+
+ {id:"dispatching-parallel-agents", en:"dispatching-parallel-agents", zh:"派遣平行代理",
+  purpose_en:"Dispatch one focused subagent per independent problem domain, run concurrently, then integrate.",
+  purpose_zh:"每個獨立問題領域派一個聚焦 subagent，同時跑完再整合。",
+  points:[
+   {t:"core",en:"Only parallelize truly independent failures with no shared state; investigate related ones together.",zh:"只平行處理真正獨立、無共享狀態的失敗；相關的要一起查。"},
+   {t:"core",en:"Multiple dispatch calls in ONE response = parallel; one per response = sequential.",zh:"同一則回應裡發多個 dispatch＝平行；一則一個＝序列。"},
+   {t:"core",en:"Never let agents inherit your session context; construct exactly what each one needs.",zh:"絕不讓 agent 繼承你的對話脈絡；替每個精確組出它需要的東西。"},
+   {t:"generic",en:"Give each agent a specific scope, clear goal, constraints (\"don't touch other code\"), and required output format.",zh:"給每個 agent 明確範圍、清楚目標、限制（「別動其他程式」）與輸出格式。"},
+   {t:"generic",en:"Too-broad prompts (\"fix all tests\") lose the agent; scope to one file/subsystem with concrete errors.",zh:"太籠統的 prompt（「修好所有測試」）會讓 agent 迷路；縮到單一檔案／子系統並附具體錯誤。"},
+   {t:"generic",en:"On return: read each summary, check for edit conflicts, run the full suite, spot-check for systematic errors.",zh:"回收時：讀每份摘要、查編輯衝突、跑完整測試、抽查有無系統性錯誤。"},
+  ]},
+
+ {id:"test-driven-development", en:"test-driven-development", zh:"測試驅動開發（TDD）",
+  purpose_en:"Write the test first, watch it fail, then write minimal code to pass.",
+  purpose_zh:"先寫測試、看著它失敗，再寫剛好能通過的最少程式。",
+  points:[
+   {t:"core",en:"Iron Law: no production code without a failing test first.",zh:"鐵律：沒有先失敗的測試，就不寫產品程式。"},
+   {t:"core",en:"If you didn't watch the test fail, you don't know it tests the right thing.",zh:"沒親眼看它失敗，你就不知道它測的是對的東西。"},
+   {t:"core",en:"Verify RED: confirm the test fails (not errors) for the expected reason.",zh:"驗證 RED：確認測試是「因預期原因失敗」而非報錯。"},
+   {t:"core",en:"Wrote code before the test? Delete it entirely — no keeping as reference, no adapting.",zh:"先寫了程式才寫測試？整段刪掉——不留參考、不改用。"},
+   {t:"core",en:"Tests-after answer \"what does this do?\"; tests-first answer \"what should this do?\"",zh:"事後測試回答「這在幹嘛」；先寫測試回答「這該幹嘛」。"},
+   {t:"core",en:"Treat \"skip TDD just this once\" as a rationalization to stop on.",zh:"「就這一次先跳過 TDD」是該喊停的合理化藉口。"},
+   {t:"core",en:"Bug found? Write a failing test reproducing it before fixing (regression proof).",zh:"抓到 bug？先寫能重現的失敗測試再修（留下回歸證據）。"},
+   {t:"core",en:"Hard to test = hard to use; listen to the test as a design signal.",zh:"難測＝難用；把測試的難度當成設計訊號。"},
+   {t:"core",en:"\"Deleting hours of work\" is the sunk-cost fallacy; unverified code is technical debt.",zh:"「刪掉好幾小時的成果」是沉沒成本謬誤；未驗證的程式就是技術債。"},
+   {t:"core",en:"Never test mock behavior; mock the COMPLETE real data structure, not just the fields your test uses.",zh:"絕不測 mock 本身的行為；要 mock 就 mock 完整真實資料結構，別只給測試用到的欄位。"},
+   {t:"core",en:"Never add test-only methods to production classes; put them in test utilities.",zh:"絕不在產品類別加只給測試用的方法；放到測試工具裡。"},
+   {t:"generic",en:"Red-Green-Refactor; write minimal code to pass; refactor only while green.",zh:"紅→綠→重構；寫最少程式讓它過；只在綠燈時重構。"},
+   {t:"generic",en:"One behavior per test; \"and\" in the name means split it; prefer real code over mocks.",zh:"一測一行為；名稱有「and」就該拆；能用真程式就別用 mock。"},
+   {t:"generic",en:"When a test fails at GREEN, fix the code, not the test.",zh:"綠燈階段測試失敗時，改程式不是改測試。"},
+  ]},
+
+ {id:"systematic-debugging", en:"systematic-debugging", zh:"系統化除錯",
+  purpose_en:"Find the root cause before attempting any fix; never patch symptoms.",
+  purpose_zh:"動手修之前先找到根因；絕不貼症狀補丁。",
+  points:[
+   {t:"core",en:"Iron Law: no fixes without root-cause investigation first (complete Phase 1).",zh:"鐵律：沒完成根因調查（Phase 1）之前不出手修。"},
+   {t:"core",en:"Symptom fixes are failure, not a partial win.",zh:"症狀式修補是失敗，不是「部分成功」。"},
+   {t:"core",en:"Systematic debugging is FASTER than guess-and-check, especially under time pressure.",zh:"系統化除錯比亂猜亂試更快，時間壓力下尤其如此。"},
+   {t:"core",en:"In multi-component systems, instrument each boundary to locate WHERE it breaks before fixing.",zh:"多元件系統中，先在各邊界加診斷儀器找出「哪裡壞」再修。"},
+   {t:"core",en:"Trace bad values backward to their source; fix at source, not at the symptom.",zh:"把壞值往回追到源頭；修在源頭而非症狀處。"},
+   {t:"core",en:"Form ONE specific hypothesis; test it with the smallest change, one variable at a time.",zh:"一次只立一個明確假設；用最小改動測試，一次動一個變因。"},
+   {t:"core",en:"Fix didn't work? Don't stack more fixes — form a new hypothesis from Phase 1.",zh:"修了沒用？別疊更多補丁——回 Phase 1 立新假設。"},
+   {t:"core",en:"3+ failed fixes = wrong architecture, not a failed hypothesis; stop and question fundamentals.",zh:"連修 3 次以上失敗＝架構錯了，不是假設錯；停下來質疑根本。"},
+   {t:"core",en:"Create a failing test case before implementing the fix.",zh:"實作修正前，先建一個會失敗的測試案例。"},
+   {t:"core",en:"Recognize partner redirections (\"stop guessing\", \"is that not happening?\") as a signal to return to Phase 1.",zh:"把夥伴的提醒（「別再猜」「那件事沒發生嗎？」）當成回 Phase 1 的訊號。"},
+   {t:"core",en:"95% of \"no root cause exists\" cases are just incomplete investigation.",zh:"95% 的「找不到根因」其實是調查沒做完。"},
+   {t:"core",en:"After finding the root cause, validate at EVERY layer to make the bug structurally impossible.",zh:"找到根因後，在每一層都加驗證，讓這個 bug 在結構上不可能再發生。"},
+   {t:"core",en:"Wait for the actual condition, never an arbitrary sleep — that's what kills flaky tests.",zh:"等真正的條件成立，別用隨意 sleep——這才是消滅 flaky 測試的關鍵。"},
+   {t:"generic",en:"Read error messages and full stack traces carefully; reproduce consistently before theorizing.",zh:"仔細讀錯誤訊息與完整堆疊；能穩定重現再開始推論。"},
+   {t:"generic",en:"Check recent changes (git diff, new deps, config); compare against similar working code.",zh:"檢查近期變動（git diff、新依賴、設定）；跟能動的相似程式對照。"},
+   {t:"generic",en:"Say \"I don't understand X\" instead of pretending to know.",zh:"就說「我不懂 X」，別假裝懂。"},
+  ]},
+
+ {id:"verification-before-completion", en:"verification-before-completion", zh:"完成前先驗證",
+  purpose_en:"Never claim work is complete without fresh verification evidence.",
+  purpose_zh:"沒有當下的驗證證據，絕不宣稱完成。",
+  points:[
+   {t:"core",en:"Claiming completion without verification is dishonesty, not efficiency.",zh:"未驗證就宣稱完成，是不誠實，不是有效率。"},
+   {t:"core",en:"Iron Law: if you haven't run the verifying command in this message, you cannot claim it passes.",zh:"鐵律：這則訊息裡沒跑過驗證指令，就不能說它通過。"},
+   {t:"core",en:"Gate: identify the proving command, run it fresh and full, read the output/exit code, then claim.",zh:"關卡：找出證明用指令、當下完整跑、讀輸出與 exit code，才可下結論。"},
+   {t:"core",en:"A regression test isn't verified until red-green confirmed (revert fix → must fail → restore → pass).",zh:"回歸測試要走完紅綠才算驗證（還原修正→必須失敗→復原→通過）。"},
+   {t:"core",en:"Don't trust an agent's \"success\" report — check the VCS diff independently.",zh:"別信 agent 的「成功」回報——自己去看版本控制的 diff。"},
+   {t:"core",en:"\"Linter passed\" ≠ build/compiler passes; each claim needs its own specific command.",zh:"「linter 過了」不等於編譯過；每個宣稱都要有各自的指令。"},
+   {t:"core",en:"\"Requirements met\" needs a line-by-line checklist, not just passing tests.",zh:"「需求都滿足」要逐條核對清單，不是測試綠了就算。"},
+   {t:"core",en:"Expressing satisfaction (\"Great!\", \"Perfect!\", \"Done!\") before verification is a red flag.",zh:"驗證前先說「太好了」「完美」「搞定」是警訊。"},
+   {t:"core",en:"The rule applies to paraphrases/synonyms/implications of success, not just exact phrases.",zh:"這條規則涵蓋各種暗示成功的說法，不只字面那幾句。"},
+   {t:"generic",en:"Avoid hedge words (\"should\", \"probably\", \"seems to\") as stand-ins for evidence.",zh:"別拿「應該」「大概」「看起來」當證據的替身。"},
+   {t:"generic",en:"Exhaustion or time pressure is not an excuse to skip verification.",zh:"累了或趕時間都不是跳過驗證的藉口。"},
+  ]},
+
+ {id:"requesting-code-review", en:"requesting-code-review", zh:"請求程式碼審查",
+  purpose_en:"Dispatch a fresh reviewer subagent with crafted context to catch issues before they cascade.",
+  purpose_zh:"派一個帶精心脈絡的全新審查 subagent，在問題擴散前攔下來。",
+  points:[
+   {t:"core",en:"Give the reviewer crafted context, never your session history, to keep it on the work product.",zh:"給審查者精心整理的脈絡，別給對話歷史，讓它專注在成果本身。"},
+   {t:"core",en:"Offload review to a subagent to preserve your own context.",zh:"把審查外包給 subagent，保留你自己的 context。"},
+   {t:"core",en:"Review after each task, each major feature, and before merge to main (mandatory).",zh:"每個任務、每個大功能後、以及併入 main 前都要審（強制）。"},
+   {t:"core",en:"Fix Critical immediately, Important before proceeding, note Minor for later.",zh:"Critical 立刻修、Important 繼續前修、Minor 記下待辦。"},
+   {t:"core",en:"Push back with reasoning when the reviewer is wrong; don't blindly comply.",zh:"審查者錯時帶理由反駁；別盲目照辦。"},
+   {t:"core",en:"Never skip review because \"it's simple.\"",zh:"別因為「很簡單」就跳過審查。"},
+   {t:"generic",en:"Compute BASE_SHA/HEAD_SHA to scope the diff; dispatch a general-purpose agent with the reviewer template.",zh:"算出 BASE_SHA／HEAD_SHA 框住 diff；用審查者模板派一個通用 agent。"},
+  ]},
+
+ {id:"receiving-code-review", en:"receiving-code-review", zh:"接受程式碼審查",
+  purpose_en:"Evaluate feedback with technical rigor and verification — not performative agreement or blind obedience.",
+  purpose_zh:"用技術嚴謹與驗證來評估回饋——不是表演式附和，也不是盲從。",
+  points:[
+   {t:"core",en:"Verify feedback against codebase reality before implementing.",zh:"實作前，先拿回饋對照程式庫的實情驗證。"},
+   {t:"core",en:"Forbid performative agreement: no \"You're absolutely right!\", \"Great point!\", or thanks.",zh:"禁止表演式附和：不說「你完全正確」「好觀點」或道謝。"},
+   {t:"core",en:"Catch yourself writing \"Thanks\"? Delete it and state the fix instead.",zh:"發現自己在打「謝謝」？刪掉，改成陳述你怎麼修。"},
+   {t:"core",en:"If any item is unclear, STOP and clarify ALL items before implementing any.",zh:"只要有一項不清楚，就停下、先釐清所有項目，再動手任何一項。"},
+   {t:"core",en:"Treat external feedback as suggestions to evaluate, not orders — be skeptical, check carefully.",zh:"把外部回饋當「待評估的建議」而非命令——保持懷疑、仔細查證。"},
+   {t:"core",en:"YAGNI check: grep for actual usage before \"implementing properly\"; remove if unused.",zh:"YAGNI 檢查：在「好好實作」前先 grep 有沒有實際用到；沒用到就刪。"},
+   {t:"core",en:"When you pushed back and were wrong, state the correction factually — no apology, no over-explaining.",zh:"反駁後發現自己錯了，就事論事更正——不道歉、不過度解釋。"},
+   {t:"core",en:"Acknowledge correct feedback with just the fix (\"Fixed. [what changed]\"), not praise.",zh:"對的回饋只用「已修正。[改了什麼]」回應，不奉承。"},
+   {t:"core",en:"Reply to GitHub inline review comments in the thread, not as a top-level PR comment.",zh:"GitHub 行內審查留言要在該串回覆，別發成 PR 頂層留言。"},
+   {t:"generic",en:"Implement blocking issues first, then simple fixes, then complex; test each individually.",zh:"先處理阻斷性問題，再簡單、後複雜；逐項測試。"},
+   {t:"generic",en:"Push back when a suggestion breaks functionality, lacks context, or is wrong for the stack.",zh:"當建議會弄壞功能、缺脈絡或不適合此技術棧時要反駁。"},
+  ]},
+
+ {id:"using-git-worktrees", en:"using-git-worktrees", zh:"使用 git worktree",
+  purpose_en:"Ensure work runs in an isolated workspace, preferring native tooling over manual git worktrees.",
+  purpose_zh:"確保工作在隔離工作區進行，優先用原生工具而非手動 git worktree。",
+  points:[
+   {t:"core",en:"Detect existing isolation first, then native tools, then git fallback; never fight the harness.",zh:"先偵測是否已隔離、再用原生工具、最後才退回 git；別跟執行環境對抗。"},
+   {t:"core",en:"Prefer native worktree tools (EnterWorktree, /worktree, --worktree) over `git worktree add`.",zh:"優先用原生 worktree 工具（EnterWorktree、/worktree、--worktree），別直接 `git worktree add`。"},
+   {t:"core",en:"Using `git worktree add` when a native tool exists creates phantom state — the #1 mistake.",zh:"有原生工具卻硬用 `git worktree add` 會產生幽靈狀態——最常見的錯。"},
+   {t:"core",en:"Compare git-dir vs git-common-dir to detect a linked worktree; but that's also true in submodules — check the superproject first.",zh:"比對 git-dir 與 git-common-dir 判斷是否在連結 worktree；但 submodule 也會如此——先查 superproject。"},
+   {t:"core",en:"Directory priority: explicit instruction > existing .worktrees/ (beats worktrees/) > default .worktrees/.",zh:"目錄優先序：明確指示 > 既有 .worktrees/（勝過 worktrees/）> 預設 .worktrees/。"},
+   {t:"core",en:"Verify the worktree dir is git-ignored before creating; if not, add to .gitignore and commit.",zh:"建立前先確認 worktree 目錄已被 git 忽略；否則加進 .gitignore 並提交。"},
+   {t:"core",en:"Ask consent before creating a worktree unless the preference is already declared; on sandbox error, work in place.",zh:"除非已表明偏好，建立前先徵得同意；遇沙箱權限錯誤就原地工作。"},
+   {t:"generic",en:"Auto-detect the stack and run setup (npm/cargo/pip/go); run baseline tests and report before proceeding.",zh:"自動偵測技術棧並跑安裝（npm／cargo／pip／go）；先跑基線測試回報再繼續。"},
+  ]},
+
+ {id:"finishing-a-development-branch", en:"finishing-a-development-branch", zh:"收尾開發分支",
+  purpose_en:"Complete finished work: verify tests, detect the environment, present structured integration options.",
+  purpose_zh:"收尾已完成的工作：驗測試、辨環境、給出結構化的整合選項。",
+  points:[
+   {t:"core",en:"Core flow: verify tests → detect environment → present options → execute → clean up.",zh:"主流程：驗測試→辨環境→給選項→執行→清理。"},
+   {t:"core",en:"Present exactly 4 options (merge / PR / keep / discard), or 3 for detached HEAD; no extra explanation.",zh:"剛好給 4 個選項（合併／PR／保留／丟棄），detached HEAD 給 3 個；不多做解釋。"},
+   {t:"core",en:"For merge: merge, then verify tests on the result before removing anything.",zh:"合併時：先合、在結果上驗測試通過，才移除任何東西。"},
+   {t:"core",en:"Order matters: merge, remove worktree, then delete branch (branch -d fails while the worktree references it).",zh:"順序要對：先合併、移除 worktree、再刪分支（worktree 還在時 branch -d 會失敗）。"},
+   {t:"core",en:"Do NOT clean up the worktree for the PR or keep options — the user still needs it.",zh:"選 PR 或保留時，別清 worktree——使用者還要用。"},
+   {t:"core",en:"Require a typed \"discard\" confirmation before deleting work.",zh:"刪除工作前，要求手動輸入「discard」確認。"},
+   {t:"core",en:"cd to the main repo root before `git worktree remove` (it fails silently from inside).",zh:"執行 `git worktree remove` 前先 cd 到主 repo 根目錄（在裡面會靜默失敗）。"},
+   {t:"core",en:"Only clean up worktrees under .worktrees/ or worktrees/; leave harness-owned ones; run `git worktree prune` after.",zh:"只清 .worktrees/ 或 worktrees/ 底下的；執行環境自管的別動；事後跑 `git worktree prune`。"},
+   {t:"generic",en:"Verify tests pass before offering options; determine the base branch via merge-base or by asking.",zh:"給選項前先驗測試通過；用 merge-base 或直接問來確定基準分支。"},
+   {t:"generic",en:"Never force-push without an explicit request.",zh:"未經明確要求，絕不 force-push。"},
+  ]},
+
+ {id:"writing-skills", en:"writing-skills", zh:"撰寫 skill（元技能）",
+  purpose_en:"Author process-documentation skills using TDD — baseline-fail, write, watch pass, close loopholes.",
+  purpose_zh:"用 TDD 來寫「流程文件型」skill——先測基線失敗、再寫、看它通過、堵漏洞。",
+  points:[
+   {t:"core",en:"Writing a skill IS TDD: run a pressure scenario WITHOUT the skill first and document the failure.",zh:"寫 skill 就是 TDD：先在沒有該 skill 的情況下跑壓力情境，記下失敗。"},
+   {t:"core",en:"Iron Law: no skill (or edit) without a failing test first.",zh:"鐵律：沒有先失敗的測試，就不寫（或改）skill。"},
+   {t:"core",en:"If you didn't watch an agent fail without the skill, you don't know it teaches the right thing.",zh:"沒看過 agent 在缺這 skill 時失敗，你就不知道它教的是對的東西。"},
+   {t:"core",en:"Description = when-to-use triggers ONLY; never summarize the workflow (agents follow the summary instead of reading).",zh:"description 只寫「何時使用」的觸發詞；絕不摘要流程（否則 agent 照摘要走、不讀本文）。"},
+   {t:"core",en:"Match guidance form to failure type: prohibition for discipline lapses, positive recipe for wrong-shaped output.",zh:"指引形式對應失敗型態：紀律鬆懈用禁令，產出走樣用正向食譜。"},
+   {t:"core",en:"No nuance/exemption clauses (\"unless it matters\") — they reopen negotiation; restructure so the rule can't reach exempt parts.",zh:"不要「除非…」的彈性條款——那會重啟談判；改結構讓規則碰不到例外處。"},
+   {t:"core",en:"Close every loophole explicitly; \"violating the letter is violating the spirit\" kills a whole rationalization class.",zh:"逐一明確堵漏；「違反字面即違反精神」一句可封殺一整類藉口。"},
+   {t:"core",en:"Build a rationalization table and red-flags list straight from your baseline testing.",zh:"直接從基線測試整理出「合理化話術對照表」與「警訊清單」。"},
+   {t:"core",en:"Micro-test the wording (5+ reps, fresh context, plus a no-guidance control) before full pressure scenarios.",zh:"先微測措辭（5+ 次、全新 context，並加一組無指引對照），再跑完整壓力情境。"},
+   {t:"core",en:"Always include a no-guidance control; if it doesn't fail, don't author guidance at all.",zh:"一定要有「無指引對照組」；它若不失敗，就根本別寫這條指引。"},
+   {t:"core",en:"Variance across reps is a metric — divergent interpretations mean the wording isn't binding yet.",zh:"多次測試的變異度是指標——解讀分歧代表措辭還不夠有約束力。"},
+   {t:"core",en:"Manually read every flagged match; automated counts overstate both failure and success.",zh:"每個被標記的比對都親自讀；自動計數會同時高估失敗與成功。"},
+   {t:"core",en:"Don't create a skill for a mechanical constraint enforceable by regex/validation — automate that instead.",zh:"能用 regex／驗證強制的機械式限制，別做成 skill——直接自動化。"},
+   {t:"core",en:"Reference other skills by name with REQUIRED markers; never use @-links (they force-load and burn context).",zh:"用名稱＋REQUIRED 標記引用其他 skill；絕不用 @ 連結（會強制載入、吃 context）。"},
+   {t:"core",en:"Token budget: getting-started <150 words, frequently-loaded <200, others <500.",zh:"token 預算：getting-started <150 字、常載入的 <200、其他 <500。"},
+   {t:"core",en:"STOP after each skill and finish deploying it before starting the next — no batching.",zh:"每寫完一個 skill 就停、部署完再做下一個——不要批次堆疊。"},
+   {t:"core",en:"LLMs are parahuman: apply persuasion (authority, commitment, social proof) for discipline skills; avoid liking/reciprocity (breeds sycophancy).",zh:"LLM 近似人類：紀律型 skill 善用權威／承諾／社會認同；避開好感／互惠（會養出諂媚）。"},
+   {t:"generic",en:"Skills are reusable techniques/patterns/references, not narratives of a one-time solution.",zh:"skill 是可複用的技法／模式／參考，不是某次解法的敘事。"},
+   {t:"generic",en:"Two frontmatter fields (name, description); name uses letters/numbers/hyphens; put searchable keywords in the description.",zh:"frontmatter 兩欄（name、description）；name 用字母／數字／連字號；description 放可搜尋關鍵字。"},
+   {t:"generic",en:"Separate files only for heavy reference (100+ lines) or reusable tools; keep concepts inline.",zh:"只有重量級參考（100+ 行）或可複用工具才拆檔；概念留在本文。"},
+   {t:"generic",en:"One excellent, complete, runnable example beats many mediocre or multi-language ones.",zh:"一個完整可跑的好範例，勝過多個平庸或多語言的範例。"},
+   {t:"generic",en:"Use flowcharts only for non-obvious decisions/loops; use tables/lists for reference.",zh:"流程圖只用在非顯而易見的判斷／迴圈；參考資料用表格／清單。"},
+  ]},
+];
+
+/* ---------------- app ---------------- */
+const LS="sp-distiller-v1";
+let picks = load();
+let filter="all", query="", tab="md";
+
+function load(){try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return{}}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(picks))}catch(e){}}
+function key(si,pi){return DATA[si].id+"|"+pi}
+
+// stats
+function stats(){
+  let total=0,core=0,gen=0,sel=0,selCore=0,selGen=0;
+  DATA.forEach((s,si)=>s.points.forEach((p,pi)=>{
+    total++; if(p.t==="core")core++;else gen++;
+    if(picks[key(si,pi)]){sel++; p.t==="core"?selCore++:selGen++;}
+  }));
+  return {total,core,gen,sel,selCore,selGen};
+}
+
+const $=s=>document.querySelector(s), el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e};
+
+function renderMeta(){
+  const s=stats();
+  $("#metaRow").innerHTML =
+   `<span>14 SKILLS + MECHANICS</span><span><b>${s.core}</b> CORE 核心</span>`+
+   `<span><i>${s.gen}</i> GENERIC 通用</span><span>${s.total} POINTS 總條目</span>`;
+}
+function renderProgress(){
+  const s=stats(), pct=s.total?Math.round(s.sel/s.total*100):0;
+  $("#pfill").style.width=pct+"%";
+  $("#pnum").innerHTML=`<span>已勾選 <b>${s.sel}</b>/${s.total} · ${pct}%</span>`+
+    `<span class="c">Core <b>${s.selCore}</b>/${s.core}</span>`+
+    `<span class="g">Generic <b>${s.selGen}</b>/${s.gen}</span>`;
+}
+
+function matchPoint(p){
+  if(filter==="core"&&p.t!=="core")return false;
+  if(filter==="generic"&&p.t!=="generic")return false;
+  if(query){const q=query.toLowerCase();
+    if(!(p.en.toLowerCase().includes(q)||p.zh.includes(query)))return false;}
+  return true;
+}
+
+function render(){
+  const list=$("#list"); list.innerHTML="";
+  let shown=0;
+  DATA.forEach((s,si)=>{
+    const pts=s.points.map((p,pi)=>({p,pi}))
+      .filter(({p,pi})=>{
+        if(filter==="sel") return picks[key(si,pi)] && matchQuery(p);
+        return matchPoint(p);
+      });
+    if(!pts.length) return;
+    shown+=pts.length;
+    const secSel=s.points.filter((p,pi)=>picks[key(si,pi)]).length;
+    const coreN=s.points.filter(p=>p.t==="core").length;
+    const genN=s.points.length-coreN;
+    const sec=el("section","section"+(openState[s.id]!==false?" open":""));
+    sec.id="sec-"+s.id;
+    sec.innerHTML=
+     `<div class="sec-head">
+        <div class="sec-idx">${si===0?"◆":String(si).padStart(2,"0")}</div>
+        <div class="sec-title">
+          <h2>${s.en}<span class="zh">${s.zh}</span></h2>
+          <p class="purpose">${s.purpose_en}<br><span class="zh">${s.purpose_zh}</span></p>
+        </div>
+        <div class="sec-side">
+          <div class="sec-count"><b>${coreN}</b>C · <i>${genN}</i>G<br>選 ${secSel}/${s.points.length}</div>
+          <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 6 6 6-6 6"/></svg>
+        </div>
+      </div>
+      <div class="sec-tools">
+        <button class="mini" data-sec="${si}" data-act="all">全選本區</button>
+        <button class="mini" data-sec="${si}" data-act="core">只選 Core</button>
+        <button class="mini" data-sec="${si}" data-act="none">清空本區</button>
+      </div>
+      <div class="rows"></div>`;
+    const rows=sec.querySelector(".rows");
+    pts.forEach(({p,pi})=>{
+      const on=!!picks[key(si,pi)];
+      const r=el("div","row"+(on?" on":""));
+      r.dataset.si=si; r.dataset.pi=pi;
+      r.innerHTML=
+        `<div class="cbx"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2"><path d="M20 6 9 17l-5-5"/></svg></div>
+         <div class="rc"><div class="en">${p.en}</div><div class="zh">${p.zh}</div></div>
+         <span class="tag ${p.t}">${p.t}</span>`;
+      rows.appendChild(r);
+    });
+    // header toggle
+    sec.querySelector(".sec-head").addEventListener("click",()=>{
+      const isOpen=sec.classList.toggle("open"); openState[s.id]=isOpen;
+    });
+    list.appendChild(sec);
+  });
+  $("#empty").style.display = shown? "none":"block";
+  renderProgress(); renderMeta();
+}
+function matchQuery(p){ if(!query)return true; const q=query.toLowerCase();
+  return p.en.toLowerCase().includes(q)||p.zh.includes(query); }
+
+const openState={}; // default open
+
+// delegate clicks
+$("#list").addEventListener("click",e=>{
+  const row=e.target.closest(".row");
+  if(row){ const si=+row.dataset.si, pi=+row.dataset.pi, k=key(si,pi);
+    picks[k]=!picks[k]; if(!picks[k])delete picks[k]; save();
+    row.classList.toggle("on",!!picks[k]);
+    // update this section count + progress without full rerender
+    updateSecCount(si); renderProgress();
+    if(filter==="sel"&&!picks[k]) row.remove();
+    return;
+  }
+  const mini=e.target.closest(".mini");
+  if(mini){ e.stopPropagation(); const si=+mini.dataset.sec, act=mini.dataset.act;
+    DATA[si].points.forEach((p,pi)=>{ const k=key(si,pi);
+      if(act==="all")picks[k]=true;
+      else if(act==="core"){ if(p.t==="core")picks[k]=true; else delete picks[k]; }
+      else if(act==="none")delete picks[k];
+    });
+    save(); render();
+  }
+});
+function updateSecCount(si){
+  const sec=document.getElementById("sec-"+DATA[si].id); if(!sec)return;
+  const secSel=DATA[si].points.filter((p,pi)=>picks[key(si,pi)]).length;
+  const c=sec.querySelector(".sec-count");
+  const coreN=DATA[si].points.filter(p=>p.t==="core").length;
+  const genN=DATA[si].points.length-coreN;
+  c.innerHTML=`<b>${coreN}</b>C · <i>${genN}</i>G<br>選 ${secSel}/${DATA[si].points.length}`;
+}
+
+// filters
+document.querySelectorAll(".segwrap [data-f]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".segwrap [data-f]").forEach(x=>x.setAttribute("aria-pressed","false"));
+  b.setAttribute("aria-pressed","true"); filter=b.dataset.f; render();
+}));
+$("#q").addEventListener("input",e=>{query=e.target.value.trim();render();});
+$("#allCore").addEventListener("click",()=>{
+  DATA.forEach((s,si)=>s.points.forEach((p,pi)=>{ if(p.t==="core")picks[key(si,pi)]=true; }));
+  save(); render();
+});
+$("#clearAll").addEventListener("click",()=>{ if(confirm("清空所有勾選？Clear all picks?")){picks={};save();render();} });
+$("#expandBtn").addEventListener("click",()=>{
+  const anyClosed=DATA.some(s=>openState[s.id]===false);
+  DATA.forEach(s=>openState[s.id]=anyClosed); render();
+});
+$("#topBtn").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+
+// theme
+const tb=$("#themeBtn");
+function applyTheme(t){ if(t)document.documentElement.setAttribute("data-theme",t); }
+let savedT=localStorage.getItem("sp-theme"); if(savedT)applyTheme(savedT);
+tb.addEventListener("click",()=>{
+  const cur=document.documentElement.getAttribute("data-theme")
+    || (matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");
+  const next=cur==="dark"?"light":"dark"; applyTheme(next); localStorage.setItem("sp-theme",next);
+});
+
+// export
+const modal=$("#modal");
+function selected(){ const out=[]; DATA.forEach((s,si)=>{ const chosen=s.points
+    .map((p,pi)=>({p,on:!!picks[key(si,pi)]})).filter(x=>x.on).map(x=>x.p);
+    if(chosen.length)out.push({skill:s,points:chosen}); }); return out; }
+function buildMD(){
+  const sel=selected(); if(!sel.length)return "# 尚未勾選任何項目 / Nothing selected yet";
+  let n=0; sel.forEach(g=>n+=g.points.length);
+  let md=`# My Lean Superpowers — Distilled Spec\n> ${n} points across ${sel.length} skills · derived from obra/superpowers v6.1.1\n`;
+  sel.forEach(g=>{
+    md+=`\n## ${g.skill.en} · ${g.skill.zh}\n_${g.skill.purpose_en}_\n`;
+    g.points.forEach(p=>{ md+=`- [${p.t.toUpperCase()}] ${p.en}\n      ${p.zh}\n`; });
+  });
+  return md.trim();
+}
+function buildJSON(){
+  const sel=selected();
+  const obj={source:"obra/superpowers@6.1.1",generated_by:"superpowers-distiller",
+    total:sel.reduce((a,g)=>a+g.points.length,0),
+    skills:sel.map(g=>({id:g.skill.id,en:g.skill.en,zh:g.skill.zh,
+      points:g.points.map(p=>({tag:p.t,en:p.en,zh:p.zh}))}))};
+  return JSON.stringify(obj,null,2);
+}
+function buildSkillSkeleton(){
+  const sel=selected(); if(!sel.length)return "# 先勾選項目，再產生 SKILL.md 骨架";
+  let out="";
+  sel.forEach(g=>{
+    out+=`# ── skills/${g.skill.id}/SKILL.md ──\n`;
+    out+=`---\nname: ${g.skill.id}\ndescription: Use when … (${g.skill.zh}) — 只寫觸發時機，勿摘要流程\n---\n\n`;
+    out+=`## Core rules\n`;
+    g.points.forEach(p=>{ out+=`- ${p.en}\n`; });
+    out+=`\n`;
+  });
+  return out.trim();
+}
+function refreshOut(){
+  const map={md:buildMD,json:buildJSON,skill:buildSkillSkeleton};
+  $("#out").textContent=map[tab]();
+  const s=stats(); $("#exportCount").textContent=`${s.sel} 項已選 / selected`;
+}
+$("#exportBtn").addEventListener("click",()=>{ modal.classList.add("show"); refreshOut(); });
+$("#closeModal").addEventListener("click",()=>modal.classList.remove("show"));
+modal.addEventListener("click",e=>{ if(e.target===modal)modal.classList.remove("show"); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape")modal.classList.remove("show"); });
+document.querySelectorAll(".card-tabs [data-t]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".card-tabs [data-t]").forEach(x=>x.setAttribute("aria-pressed","false"));
+  b.setAttribute("aria-pressed","true"); tab=b.dataset.t; refreshOut();
+}));
+$("#copyBtn").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText($("#out").textContent);
+    $("#copyBtn").textContent="✓ 已複製";setTimeout(()=>$("#copyBtn").textContent="⧉ 複製 Copy",1400);}
+  catch(e){ const r=document.createRange();r.selectNode($("#out"));
+    getSelection().removeAllRanges();getSelection().addRange(r);}
+});
+$("#dlBtn").addEventListener("click",()=>{
+  const ext={md:"md",json:"json",skill:"txt"}[tab];
+  const blob=new Blob([$("#out").textContent],{type:"text/plain"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="my-lean-superpowers."+ext;a.click();URL.revokeObjectURL(a.href);
+});
+
+render();
+</script>
