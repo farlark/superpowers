@@ -1,0 +1,1336 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="十套排版準則的行距建議計算器，以手機尺寸 1:1 即時預覽。">
+<title>行距量規</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{
+  --ground:#F1F3F0; --surface:#FAFBF9; --surface2:#E7EBE7; --sunk:#E2E7E2;
+  --ink:#171C1A; --ink2:#4C5854; --ink3:#7B8783;
+  --rule:#D3D9D4; --rule-strong:#BCC4BE;
+  --accent:#0F7F62; --accent-ink:#0B5C47; --accent-soft:#E0EFE9; --accent-on:#FFFFFF;
+  --grid:#3B4FA8; --grid-line:rgba(59,79,168,.30);
+  --neg:#A62B62; --pos:#0F7F62;
+  --good:#1C6E4E; --good-bg:#E2EFE8;
+  --warn:#8C6410; --warn-bg:#F3EBD8;
+  --crit:#A2382B; --crit-bg:#F4E4E1;
+  --ctx:#99A49E;
+  --shadow:0 1px 2px rgba(23,28,26,.05), 0 8px 24px -14px rgba(23,28,26,.18);
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ui:"Archivo","Noto Sans TC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --display:"Fraunces","Noto Serif TC",Georgia,serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#11150F; --surface:#1B211E; --surface2:#232B27; --sunk:#151A17;
+    --ink:#E8ECE9; --ink2:#A4B0AB; --ink3:#7A8681;
+    --rule:#2E3833; --rule-strong:#3E4A44;
+    --accent:#22A585; --accent-ink:#43C3A2; --accent-soft:#14302A; --accent-on:#08130F;
+    --grid:#7183DC; --grid-line:rgba(113,131,220,.34);
+    --neg:#DC5B87; --pos:#22A585;
+    --good:#4FC498; --good-bg:#123024;
+    --warn:#D3A64A; --warn-bg:#302713;
+    --crit:#E0796A; --crit-bg:#331B17;
+    --ctx:#3F4B45;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -16px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#11150F; --surface:#1B211E; --surface2:#232B27; --sunk:#151A17;
+  --ink:#E8ECE9; --ink2:#A4B0AB; --ink3:#7A8681;
+  --rule:#2E3833; --rule-strong:#3E4A44;
+  --accent:#22A585; --accent-ink:#43C3A2; --accent-soft:#14302A; --accent-on:#08130F;
+  --grid:#7183DC; --grid-line:rgba(113,131,220,.34);
+  --neg:#DC5B87; --pos:#22A585;
+  --good:#4FC498; --good-bg:#123024;
+  --warn:#D3A64A; --warn-bg:#302713;
+  --crit:#E0796A; --crit-bg:#331B17;
+  --ctx:#3F4B45;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -16px rgba(0,0,0,.7);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:var(--ui); font-size:15px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1240px; margin:0 auto; padding:0 20px 88px}
+.eyebrow{
+  font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--ink3); margin:0;
+}
+.h-sec{
+  font-family:var(--display); font-weight:600; font-size:clamp(21px,2.4vw,27px);
+  line-height:1.25; margin:6px 0 0; text-wrap:balance; letter-spacing:-.005em;
+}
+.lede{color:var(--ink2); margin:8px 0 0; max-width:62ch}
+.num{font-family:var(--mono); font-variant-numeric:tabular-nums}
+
+/* ---------- masthead ---------- */
+.mast{
+  border-bottom:1px solid var(--rule); background:var(--surface);
+  padding:28px 0 24px; margin-bottom:26px;
+}
+.mast-in{max-width:1240px; margin:0 auto; padding:0 20px;
+  display:flex; flex-wrap:wrap; gap:22px; align-items:flex-end; justify-content:space-between}
+.mast-title{
+  font-family:var(--display); font-size:clamp(30px,4.6vw,50px); font-weight:600;
+  line-height:1.02; margin:8px 0 0; letter-spacing:-.02em;
+}
+.mast-title em{font-style:normal; color:var(--accent)}
+.mast-sub{color:var(--ink2); margin:10px 0 0; max-width:52ch; font-size:14.5px}
+.gauge-mark{
+  display:flex; gap:3px; align-items:flex-end; height:34px;
+}
+.gauge-mark i{display:block; width:2px; background:var(--rule-strong); border-radius:1px}
+
+/* ---------- layout ---------- */
+.bench{display:grid; grid-template-columns:minmax(0,336px) minmax(0,1fr); gap:26px; align-items:start}
+@media (max-width:1000px){ .bench{grid-template-columns:1fr} }
+
+.card{
+  background:var(--surface); border:1px solid var(--rule); border-radius:10px;
+  box-shadow:var(--shadow);
+}
+.card-hd{padding:16px 18px 13px; border-bottom:1px solid var(--rule)}
+.card-bd{padding:18px}
+
+/* ---------- controls ---------- */
+.rail{position:sticky; top:14px; display:flex; flex-direction:column; gap:14px}
+@media (max-width:1000px){ .rail{position:static} }
+.ctl-group{display:flex; flex-direction:column; gap:15px}
+.ctl{display:flex; flex-direction:column; gap:6px}
+.ctl-top{display:flex; justify-content:space-between; align-items:baseline; gap:10px}
+.ctl-label{font-size:12px; font-weight:600; letter-spacing:.03em; color:var(--ink2)}
+.ctl-val{font-family:var(--mono); font-size:12.5px; font-variant-numeric:tabular-nums; color:var(--accent-ink); font-weight:500}
+.ctl-hint{font-size:11.5px; color:var(--ink3); line-height:1.45}
+
+input[type=range]{
+  -webkit-appearance:none; appearance:none; width:100%; height:18px; background:transparent; margin:0;
+}
+input[type=range]::-webkit-slider-runnable-track{height:3px; background:var(--rule-strong); border-radius:2px}
+input[type=range]::-moz-range-track{height:3px; background:var(--rule-strong); border-radius:2px}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; width:15px; height:15px; border-radius:50%;
+  background:var(--accent); border:2px solid var(--surface); margin-top:-6px;
+  box-shadow:0 0 0 1px var(--accent);
+}
+input[type=range]::-moz-range-thumb{
+  width:15px; height:15px; border-radius:50%; background:var(--accent);
+  border:2px solid var(--surface); box-shadow:0 0 0 1px var(--accent);
+}
+input[type=range]:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:3px}
+
+select, input[type=number], input[type=text]{
+  font-family:var(--ui); font-size:13.5px; color:var(--ink);
+  background:var(--sunk); border:1px solid var(--rule); border-radius:7px;
+  padding:8px 10px; width:100%;
+}
+select:focus-visible, input:focus-visible, button:focus-visible, .row-pick:focus-visible{
+  outline:2px solid var(--accent); outline-offset:2px;
+}
+.seg{display:flex; gap:0; background:var(--sunk); border:1px solid var(--rule); border-radius:8px; padding:2px}
+.seg button{
+  flex:1 1 0; min-width:0; appearance:none; border:0; background:transparent; cursor:pointer;
+  font-family:var(--ui); font-size:12.5px; font-weight:500; color:var(--ink2);
+  padding:7px 4px; border-radius:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.seg button[aria-pressed=true]{background:var(--surface); color:var(--ink); box-shadow:0 1px 2px rgba(0,0,0,.10); font-weight:600}
+.presets{display:flex; flex-wrap:wrap; gap:6px}
+.chip-btn{
+  appearance:none; cursor:pointer; font-family:var(--ui); font-size:12px; font-weight:500;
+  background:var(--sunk); color:var(--ink2); border:1px solid var(--rule);
+  border-radius:999px; padding:5px 11px;
+}
+.chip-btn:hover{border-color:var(--accent); color:var(--accent-ink)}
+.chip-btn[aria-pressed=true]{background:var(--accent-soft); border-color:var(--accent); color:var(--accent-ink); font-weight:600}
+.divider{height:1px; background:var(--rule); margin:2px 0}
+
+/* ---------- readout ---------- */
+.readout{display:grid; grid-template-columns:auto minmax(0,1fr); gap:22px; align-items:center}
+@media (max-width:640px){ .readout{grid-template-columns:1fr} }
+.hero-ratio{display:flex; align-items:baseline; gap:8px}
+.hero-ratio b{
+  font-family:var(--display); font-weight:600; font-size:clamp(52px,8vw,76px);
+  line-height:.92; letter-spacing:-.03em; font-variant-numeric:tabular-nums;
+}
+.hero-ratio span{font-size:13px; color:var(--ink3); font-weight:600; letter-spacing:.06em}
+.hero-src{margin-top:10px; font-size:12.5px; color:var(--ink2)}
+.hero-src b{color:var(--ink); font-weight:600}
+.facts{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; background:var(--rule); border:1px solid var(--rule); border-radius:9px; overflow:hidden}
+.fact{background:var(--surface); padding:11px 12px}
+@media (max-width:540px){ .facts{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.fact dt{font-size:10.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--ink3); margin:0}
+.fact dd{margin:4px 0 0; font-family:var(--mono); font-size:16px; font-weight:500; font-variant-numeric:tabular-nums}
+.fact dd small{font-family:var(--ui); font-size:11px; color:var(--ink3); font-weight:400; margin-left:2px}
+
+.flags{display:flex; flex-wrap:wrap; gap:7px; margin-top:14px}
+.flag{
+  display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:500;
+  padding:4px 10px; border-radius:6px; border:1px solid transparent;
+}
+.flag i{font-style:normal; font-weight:700; font-size:11px}
+.flag.is-good{background:var(--good-bg); color:var(--good); border-color:color-mix(in srgb,var(--good) 30%,transparent)}
+.flag.is-warn{background:var(--warn-bg); color:var(--warn); border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
+.flag.is-crit{background:var(--crit-bg); color:var(--crit); border-color:color-mix(in srgb,var(--crit) 30%,transparent)}
+.flag.is-mute{background:var(--sunk); color:var(--ink2); border-color:var(--rule)}
+
+/* ---------- proof sheet / preview ---------- */
+.proof{
+  background:var(--surface2); border:1px solid var(--rule); border-radius:10px;
+  padding:20px; position:relative; overflow:hidden;
+}
+.proof::before, .proof::after{
+  content:""; position:absolute; width:16px; height:16px; pointer-events:none;
+  border-color:var(--rule-strong); border-style:solid; border-width:0;
+}
+.proof::before{top:8px; left:8px; border-top-width:1px; border-left-width:1px}
+.proof::after{bottom:8px; right:8px; border-bottom-width:1px; border-right-width:1px}
+.proof-hd{display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; justify-content:space-between; margin-bottom:16px}
+.toggles{display:flex; flex-wrap:wrap; gap:6px}
+.stage{display:flex; gap:18px; justify-content:center; flex-wrap:wrap; align-items:flex-start;
+  overflow-x:auto; padding-bottom:4px}
+.stage.is-cmp{flex-wrap:nowrap; justify-content:flex-start}
+
+.dev{flex:0 0 auto}
+.dev-cap{
+  display:flex; align-items:baseline; gap:8px; margin:0 0 7px 2px;
+  font-size:11.5px; font-weight:600; letter-spacing:.04em; color:var(--ink2);
+}
+.dev-cap .num{color:var(--accent-ink); font-weight:500; letter-spacing:0}
+.dev-body{display:flex; gap:0; align-items:stretch}
+.gauge{
+  flex:0 0 50px; position:relative; border-right:1px solid var(--rule-strong);
+  margin-right:-1px;
+}
+.gauge-t{position:absolute; right:0; height:1px; background:var(--rule-strong)}
+.gauge-t.maj{background:var(--ink3)}
+.gauge-n{
+  position:absolute; right:19px; transform:translateY(-50%);
+  font-family:var(--mono); font-size:9.5px; color:var(--ink3); font-variant-numeric:tabular-nums;
+}
+.screen{
+  flex:0 0 auto; border:1px solid var(--rule-strong); border-radius:14px;
+  overflow:hidden; position:relative;
+}
+.screen.on-dark{background:#101413; border-color:#333B38}
+.screen.on-light{background:#FFFFFF; border-color:var(--rule-strong)}
+.screen-bar{height:22px; display:flex; align-items:center; justify-content:center; opacity:.5}
+.screen-bar i{display:block; width:38%; height:4px; border-radius:2px; background:currentColor}
+.screen.on-dark{color:#EDEFEE}
+.screen.on-light{color:#15191A}
+.txt{position:relative}
+.txt.show-grid::before{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:repeating-linear-gradient(to bottom,
+    transparent 0 calc(var(--lh) - 1px), var(--grid-line) calc(var(--lh) - 1px) var(--lh));
+  background-position:0 4px;
+}
+.txt p{margin:0}
+.txt p + p{margin-top:var(--pspace)}
+.legend-inline{display:flex; flex-wrap:wrap; gap:12px; margin-top:14px; font-size:11.5px; color:var(--ink3)}
+.legend-inline span{display:inline-flex; align-items:center; gap:6px}
+.swatch{width:14px; height:0; border-top:1px solid var(--grid); display:inline-block}
+.swatch.tick{border-top-color:var(--ink3)}
+
+/* ---------- ruleset table ---------- */
+.tbl-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+table.sets{border-collapse:collapse; width:100%; min-width:720px; font-size:13px}
+table.sets th, table.sets td{padding:9px 10px; text-align:left; border-bottom:1px solid var(--rule); vertical-align:middle}
+table.sets thead th{
+  font-size:10.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--ink3); border-bottom:1px solid var(--rule-strong); white-space:nowrap;
+}
+table.sets td.c-num{font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap}
+table.sets tbody tr{cursor:pointer}
+table.sets tbody tr:hover{background:var(--sunk)}
+table.sets tbody tr.is-sel{background:var(--accent-soft)}
+table.sets tbody tr.is-sel td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.set-name{font-weight:600}
+.set-meta{font-size:11px; color:var(--ink3); margin-top:1px}
+.set-token{font-family:var(--mono); font-size:11px; color:var(--ink3)}
+.row-pick{
+  appearance:none; background:transparent; border:0; padding:0; cursor:pointer;
+  font-family:var(--ui); font-size:13px; color:inherit; text-align:left; width:100%;
+}
+.dot-cell{width:190px; min-width:150px}
+.dotplot{position:relative; height:20px}
+.dotplot .axis{position:absolute; left:0; right:0; top:9px; height:1px; background:var(--rule)}
+.dotplot .band{position:absolute; top:3px; height:13px; background:var(--accent-soft);
+  border-left:1px solid var(--accent); border-right:1px solid var(--accent); border-radius:2px}
+.dotplot .dot{position:absolute; top:4px; width:11px; height:11px; border-radius:50%; margin-left:-5.5px; background:var(--ctx); border:2px solid var(--surface)}
+.dotplot .dot.is-sel{background:var(--accent); width:13px; height:13px; top:3px; margin-left:-6.5px}
+.scale-ends{display:flex; justify-content:space-between; font-family:var(--mono); font-size:9.5px; color:var(--ink3)}
+.cmp-box{display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--ink3)}
+input[type=checkbox]{accent-color:var(--accent); width:15px; height:15px; margin:0; cursor:pointer}
+
+/* ---------- contribution list ---------- */
+.terms{display:flex; flex-direction:column; gap:5px; margin:0}
+.term{display:grid; grid-template-columns:minmax(88px,auto) minmax(0,1fr) 58px; gap:10px; align-items:center; font-size:12.5px}
+.term dt{color:var(--ink2); white-space:nowrap}
+.term .bar{position:relative; height:12px; background:var(--sunk); border-radius:2px}
+.term .bar i{position:absolute; top:0; bottom:0; border-radius:2px}
+.term .bar .zero{position:absolute; top:-2px; bottom:-2px; width:1px; background:var(--rule-strong)}
+.term dd{margin:0; font-family:var(--mono); font-size:12px; text-align:right; font-variant-numeric:tabular-nums}
+.term.is-base dt{font-weight:600; color:var(--ink)}
+.term.is-total{border-top:1px solid var(--rule); padding-top:7px; margin-top:3px}
+.term.is-total dt, .term.is-total dd{font-weight:600; color:var(--ink)}
+
+/* ---------- chart ---------- */
+.chart-hold{position:relative; overflow-x:auto}
+.chart-hold svg{display:block; width:100%; height:auto; min-width:600px}
+#chart text{font-family:var(--ui)}
+.tip{
+  position:absolute; pointer-events:none; opacity:0; transition:opacity .1s;
+  background:var(--surface); border:1px solid var(--rule-strong); border-radius:7px;
+  box-shadow:var(--shadow); padding:8px 10px; font-size:12px; min-width:118px; z-index:5;
+}
+.tip.on{opacity:1}
+.tip b{display:block; font-family:var(--mono); font-size:11px; color:var(--ink3); font-weight:500; margin-bottom:4px}
+.tip .r{display:flex; justify-content:space-between; gap:12px}
+.tip .r span:last-child{font-family:var(--mono); font-variant-numeric:tabular-nums}
+
+/* ---------- exports ---------- */
+.tabs{display:flex; flex-wrap:wrap; gap:4px; margin-bottom:12px}
+.tab{
+  appearance:none; cursor:pointer; border:1px solid transparent; background:transparent;
+  font-family:var(--ui); font-size:12.5px; font-weight:500; color:var(--ink2);
+  padding:5px 11px; border-radius:6px;
+}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{background:var(--sunk); border-color:var(--rule); color:var(--ink); font-weight:600}
+pre.code{
+  margin:0; background:var(--sunk); border:1px solid var(--rule); border-radius:8px;
+  padding:14px 15px; overflow-x:auto; font-family:var(--mono); font-size:12.5px;
+  line-height:1.7; color:var(--ink); white-space:pre;
+}
+.copy-row{display:flex; justify-content:flex-end; margin-top:10px}
+.btn{
+  appearance:none; cursor:pointer; font-family:var(--ui); font-size:12.5px; font-weight:600;
+  background:var(--accent); color:var(--accent-on); border:1px solid var(--accent);
+  border-radius:7px; padding:7px 15px;
+}
+.btn.ghost{background:transparent; color:var(--ink2); border-color:var(--rule)}
+.btn.ghost:hover{color:var(--ink); border-color:var(--rule-strong)}
+
+/* ---------- notes ---------- */
+.notes{display:grid; grid-template-columns:repeat(auto-fit,minmax(272px,1fr)); gap:16px}
+.note h3{font-family:var(--display); font-weight:600; font-size:17px; margin:0 0 6px; line-height:1.3}
+.note p{margin:0 0 8px; font-size:13.5px; color:var(--ink2); line-height:1.65}
+.note p:last-child{margin-bottom:0}
+.note a{color:var(--accent-ink); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:2px}
+.srcs{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:7px; font-size:13px}
+.srcs li{padding-left:16px; position:relative; color:var(--ink2); line-height:1.5}
+.srcs li::before{content:""; position:absolute; left:0; top:9px; width:8px; height:1px; background:var(--rule-strong)}
+.srcs a{color:var(--accent-ink); text-decoration:none; font-weight:500}
+.srcs a:hover{text-decoration:underline}
+details.tv{margin-top:14px; font-size:12.5px}
+details.tv summary{cursor:pointer; color:var(--ink2); font-weight:500}
+details.tv table{border-collapse:collapse; margin-top:10px; font-family:var(--mono); font-size:12px}
+details.tv th, details.tv td{padding:5px 12px 5px 0; text-align:left; border-bottom:1px solid var(--rule); font-variant-numeric:tabular-nums}
+details.tv th{font-family:var(--ui); font-size:11px; color:var(--ink3); font-weight:600}
+.sec{margin-top:30px}
+.sec-hd{margin-bottom:14px}
+.foot{margin-top:34px; padding-top:18px; border-top:1px solid var(--rule); font-size:12px; color:var(--ink3); line-height:1.6}
+@media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important} }
+</style>
+
+</head>
+<body>
+<header class="mast">
+  <div class="mast-in">
+    <div>
+      <p class="eyebrow">Leading Gauge · 手機優先</p>
+      <h1 class="mast-title">行距<em>量規</em></h1>
+      <p class="mast-sub">輸入字級、螢幕寬度與語系，十套排版準則同時給出建議行距。挑一套帶進預覽，直接在手機尺寸上看它讀起來的樣子。</p>
+    </div>
+    <div class="gauge-mark" aria-hidden="true">
+      <i style="height:10px"></i><i style="height:16px"></i><i style="height:10px"></i><i style="height:22px"></i>
+      <i style="height:10px"></i><i style="height:16px"></i><i style="height:10px"></i><i style="height:34px"></i>
+      <i style="height:10px"></i><i style="height:16px"></i><i style="height:10px"></i><i style="height:22px"></i>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="bench">
+
+  <!-- ================= CONTROLS ================= -->
+  <form class="rail" id="rail" autocomplete="off">
+    <section class="card">
+      <div class="card-hd">
+        <p class="eyebrow">情境預設</p>
+        <p class="ctl-hint" style="margin:5px 0 0">從最接近的情境開始，再微調下面的參數。</p>
+      </div>
+      <div class="card-bd">
+        <div class="presets" id="presets"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd"><p class="eyebrow">文字</p></div>
+      <div class="card-bd ctl-group">
+        <div class="ctl">
+          <div class="ctl-top"><label class="ctl-label" for="size">字級 font-size</label><output class="ctl-val" id="sizeOut">16 px</output></div>
+          <input type="range" id="size" min="10" max="40" step="0.5" value="16">
+          <p class="ctl-hint">手機正文常見 15–17 px；iOS 預設正文 17 pt、Android 16 sp。</p>
+        </div>
+        <div class="ctl">
+          <label class="ctl-label" for="script">語系 / 文字系統</label>
+          <select id="script">
+            <option value="zh">中文（正體／簡體，全形為主）</option>
+            <option value="mixed" selected>中英混排</option>
+            <option value="latin">純西文 Latin</option>
+          </select>
+        </div>
+        <div class="ctl">
+          <label class="ctl-label" for="face">預覽字體（決定 x-height）</label>
+          <select id="face"></select>
+          <p class="ctl-hint" id="faceHint"></p>
+        </div>
+        <div class="ctl">
+          <label class="ctl-label" for="role">用途</label>
+          <select id="role">
+            <option value="longform">長文閱讀（文章、劇情、說明）</option>
+            <option value="body" selected>一般正文 / UI 文字</option>
+            <option value="uidense">密集介面（列表、表格、標籤）</option>
+            <option value="caption">小字註解 caption</option>
+            <option value="heading">標題 heading</option>
+            <option value="code">程式碼 / 等寬</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd">
+        <p class="eyebrow">版面（行寬）</p>
+        <p class="ctl-hint" style="margin:5px 0 0">行寬是行距最關鍵的變數之一，手機請照實填。</p>
+      </div>
+      <div class="card-bd ctl-group">
+        <div class="ctl">
+          <label class="ctl-label" for="device">裝置寬度</label>
+          <select id="device">
+            <option value="320">320 · iPhone SE 1 / 小螢幕</option>
+            <option value="375">375 · iPhone SE 2-3 / 13 mini</option>
+            <option value="390" selected>390 · iPhone 13–16</option>
+            <option value="402">402 · iPhone 16 Pro</option>
+            <option value="412">412 · Pixel / 主流 Android</option>
+            <option value="430">430 · iPhone Pro Max</option>
+            <option value="768">768 · 平板豎向</option>
+            <option value="1280">1280 · 桌機</option>
+          </select>
+        </div>
+        <div class="ctl">
+          <div class="ctl-top"><label class="ctl-label" for="pad">左右留白 padding</label><output class="ctl-val" id="padOut">16 px</output></div>
+          <input type="range" id="pad" min="0" max="64" step="2" value="16">
+        </div>
+        <div class="ctl">
+          <label class="ctl-label">實際行寬</label>
+          <p class="ctl-hint" id="measureOut"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd"><p class="eyebrow">環境與可及性</p></div>
+      <div class="card-bd ctl-group">
+        <div class="ctl">
+          <span class="ctl-label">媒材</span>
+          <div class="seg" id="medium" role="group" aria-label="媒材">
+            <button type="button" data-v="mobile" aria-pressed="true">手機</button>
+            <button type="button" data-v="desktop" aria-pressed="false">桌機</button>
+            <button type="button" data-v="print" aria-pressed="false">紙本</button>
+          </div>
+        </div>
+        <div class="ctl">
+          <label class="ctl-label" for="a11y">可及性下限</label>
+          <select id="a11y">
+            <option value="none">不套用下限（純美感值）</option>
+            <option value="wcag" selected>WCAG 2.2 建議下限 1.5</option>
+            <option value="dyslexia">閱讀障礙友善（更寬鬆）</option>
+          </select>
+        </div>
+        <div class="divider"></div>
+        <div class="ctl">
+          <label class="cmp-box" style="font-size:13px; color:var(--ink2)">
+            <input type="checkbox" id="onDark"> 深底淺字（暗色介面、遊戲對話框）
+          </label>
+          <label class="cmp-box" style="font-size:13px; color:var(--ink2)">
+            <input type="checkbox" id="snap4"> 對齊 4 dp 基線格
+          </label>
+        </div>
+        <div class="copy-row" style="justify-content:flex-start">
+          <button type="button" class="btn ghost" id="reset">回到預設值</button>
+        </div>
+      </div>
+    </section>
+  </form>
+
+  <!-- ================= MAIN ================= -->
+  <main style="display:flex; flex-direction:column; gap:22px; min-width:0">
+
+    <section class="card">
+      <div class="card-hd">
+        <p class="eyebrow">選定準則的建議值</p>
+        <h2 class="h-sec" id="selName">—</h2>
+      </div>
+      <div class="card-bd">
+        <div class="readout">
+          <div>
+            <div class="hero-ratio"><b id="heroRatio">—</b><span>× 字級</span></div>
+            <p class="hero-src" id="heroSrc"></p>
+          </div>
+          <dl class="facts" id="facts"></dl>
+        </div>
+        <div class="flags" id="flags"></div>
+      </div>
+    </section>
+
+    <section class="proof">
+      <div class="proof-hd">
+        <div>
+          <p class="eyebrow">實機比例預覽</p>
+          <p class="ctl-hint" style="margin:4px 0 0">依裝置寬度 1:1 排版，量規刻度為實際行高。</p>
+        </div>
+        <div class="toggles">
+          <button type="button" class="chip-btn" id="tGrid" aria-pressed="true">行盒格線</button>
+          <button type="button" class="chip-btn" id="tCmp" aria-pressed="false">並排比較</button>
+        </div>
+      </div>
+      <div class="stage" id="stage"></div>
+      <div class="legend-inline">
+        <span><i class="swatch tick"></i> 行高刻度（每 5 行標數字）</span>
+        <span><i class="swatch"></i> 行盒下緣格線</span>
+        <span id="cmpHint"></span>
+      </div>
+    </section>
+
+    <section class="card sec" style="margin-top:0">
+      <div class="card-hd">
+        <p class="eyebrow">十套準則 · 同一組參數下的結果</p>
+        <h2 class="h-sec">選一套帶進預覽</h2>
+        <p class="lede" style="font-size:13.5px">點任一列即切換；勾選最多三套可在上方並排比較。判定欄是拿該套的值和本站自適應模型的建議區間相比。</p>
+      </div>
+      <div class="card-bd">
+        <div class="tbl-scroll">
+          <table class="sets">
+            <thead>
+              <tr>
+                <th>準則</th>
+                <th class="dot-cell">1.0 &nbsp;—&nbsp; 行距倍數 &nbsp;—&nbsp; 2.1</th>
+                <th>倍數</th>
+                <th>行高</th>
+                <th>判定</th>
+                <th>比較</th>
+              </tr>
+            </thead>
+            <tbody id="setRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+      <section class="card">
+        <div class="card-hd">
+          <p class="eyebrow">自適應模型的組成</p>
+          <h2 class="h-sec" style="font-size:19px">這個數字從哪來</h2>
+        </div>
+        <div class="card-bd">
+          <dl class="terms" id="terms"></dl>
+          <p class="ctl-hint" style="margin-top:12px">各項為加減量，基準 1.50 來自網頁正文的通用起點。綠色加寬、紫紅收緊。</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd">
+          <p class="eyebrow">字級變化下的行為</p>
+          <h2 class="h-sec" style="font-size:19px">選定準則 vs 其餘九套</h2>
+        </div>
+        <div class="card-bd">
+          <div class="chart-hold" id="chartHold">
+            <svg id="chart" viewBox="0 0 760 300" role="img" aria-labelledby="chartTitle"></svg>
+            <div class="tip" id="chartTip"></div>
+          </div>
+          <details class="tv">
+            <summary>以表格檢視選定準則</summary>
+            <table id="curveTable"></table>
+          </details>
+        </div>
+      </section>
+
+    <section class="card">
+      <div class="card-hd">
+        <p class="eyebrow">輸出</p>
+        <h2 class="h-sec" style="font-size:19px">貼進你的專案</h2>
+      </div>
+      <div class="card-bd">
+        <div class="tabs" id="exTabs" role="tablist"></div>
+        <pre class="code" id="exCode"></pre>
+        <div class="copy-row"><button type="button" class="btn" id="copyBtn">複製</button></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd">
+        <p class="eyebrow">為什麼</p>
+        <h2 class="h-sec" style="font-size:19px">手機上的行距，和紙本不是同一題</h2>
+      </div>
+      <div class="card-bd">
+        <div class="notes">
+          <div class="note">
+            <h3>行距在解決什麼問題</h3>
+            <p>行距處理的是「回行」：眼睛掃到一行末端，要跳回下一行開頭。行距太緊，上一行的下伸部（p、g、y）會擠進下一行的上伸部，讀者得先解開這團視覺干擾才辨認得出字形；太鬆，段落會散成互不相干的橫線，回行時反而找不到重心。</p>
+            <p>所以行距不是一個固定數字，它同時被字級、行寬、字體 x-height、文字系統和閱讀距離決定 — 這也是為什麼這頁要你先填參數。</p>
+          </div>
+          <div class="note">
+            <h3>紙本準則搬到手機會偏緊</h3>
+            <p>Butterick 的 120–145%、古典的「行寬越長行距越寬」都是紙本經驗。手機行寬只有 20–26 個漢字或 40 個西文字，這些以行寬為主軸的準則會一路往下收，給出 1.2–1.3 的建議。</p>
+            <p>但手機的實際情況是：字的物理尺寸小、握持距離約 30 公分、常在移動或強光下讀、而且每屏回行次數是紙本的數倍。行寬短並不代表可以收緊，本站模型因此把行寬項的下修幅度封在 −0.10，並對手機額外 +0.05。</p>
+          </div>
+          <div class="note">
+            <h3>中文要比西文更寬</h3>
+            <p>漢字是等寬方塊字、筆畫密度高，字面幾乎填滿字身，沒有西文靠上伸下伸部自然產生的空隙。同樣字級下，中文行與行之間需要更多空白才不會糊成一片，實務建議落在 1.7–1.8（W3C 中文排版需求與各家指引多以 0.5–1.0 em 額外行距表述，即 1.5–2.0 倍）。</p>
+            <p>中英混排取中間值：本站給中文 +0.20、混排 +0.10、純西文 0。</p>
+          </div>
+          <div class="note">
+            <h3>iOS 與 Android 為何看起來偏緊</h3>
+            <p>Apple HIG 正文 17/22 pt 是 1.29 倍，Material 3 body-large 16/24 sp 是 1.50 倍 — 差距不小。原因是兩者的「行高」定義基準不同，且 SF Pro 本身的預設行高已含較大的內建間距；Apple 的數值是給 SF 在 Dynamic Type 下用的，換成 Noto Sans TC 這類 x-height 較大的字體照抄會偏緊。</p>
+            <p>平台 token 的價值在於一致性，不在於它是最佳閱讀值。長文閱讀畫面值得脫離 token 自己設。</p>
+          </div>
+          <div class="note">
+            <h3>WCAG 1.5 是「不能壞」不是「要設成」</h3>
+            <p>WCAG 2.2 成功準則 1.4.12 的要求，是使用者把行距覆寫成字級 1.5 倍（段距 2 倍、字距 0.12 倍、詞距 0.16 倍）時，內容不能遺失或被截斷。它不是要你把 line-height 設成 1.5，而是你的版面必須撐得住 1.5。</p>
+            <p>不過 1.5 同時也是多數 UX 研究的舒適下限，拿來當正文的地板值是安全的 — 這頁的「WCAG 建議下限」選項就是這個用法。</p>
+          </div>
+          <div class="note">
+            <h3>研究怎麼說</h3>
+            <p>行距的實證研究比行寬少，而且結論不如直覺乾淨：多數螢幕閱讀實驗發現單倍 / 1.5 倍 / 雙倍之間，閱讀時間與理解度的差異未達顯著。真正出現大幅效果的是特殊族群 — 低視力與視網膜病變讀者在加寬字距與行距後，閱讀速度提升可達 26%（高對比）到 46%（低對比）。</p>
+            <p>換句話說：行距對一般讀者主要影響的是主觀舒適與疲勞，對可及性族群才是明確的效能問題。這是把可及性下限打開的理由。</p>
+          </div>
+        </div>
+        <div class="divider" style="margin:20px 0 16px"></div>
+        <p class="eyebrow" style="margin-bottom:10px">資料來源</p>
+        <ul class="srcs">
+          <li><a href="https://www.w3.org/TR/WCAG22/#text-spacing" target="_blank" rel="noopener">WCAG 2.2 Success Criterion 1.4.12 Text Spacing</a> — W3C</li>
+          <li><a href="https://practicaltypography.com/line-spacing.html" target="_blank" rel="noopener">Line spacing</a> 與 <a href="https://practicaltypography.com/line-length.html" target="_blank" rel="noopener">Line length</a> — Matthew Butterick, Practical Typography（120–145%、45–90 字元）</li>
+          <li><a href="https://baymard.com/blog/line-length-readability" target="_blank" rel="noopener">Readability: The Optimal Line Length</a> — Baymard Institute（行高低於 1.4 倍時受測者出現困難）</li>
+          <li><a href="https://pearsonified.com/golden-ratio-typography-intro/" target="_blank" rel="noopener">Intro to Golden Ratio Typography</a> — Chris Pearson（核心假設：行高 ÷ 字級 = φ）</li>
+          <li><a href="https://m3.material.io/styles/typography/type-scale-tokens" target="_blank" rel="noopener">Type scale tokens</a> — Material Design 3</li>
+          <li><a href="https://developer.apple.com/design/human-interface-guidelines/typography" target="_blank" rel="noopener">Typography</a> — Apple Human Interface Guidelines（iOS Dynamic Type 字級與 leading）</li>
+          <li><a href="https://www.typotheque.com/articles/typesetting-cjk-text" target="_blank" rel="noopener">Typesetting principles of Chinese, Japanese and Korean text</a> — Typotheque</li>
+          <li><a href="https://www.w3.org/TR/clreq/" target="_blank" rel="noopener">Requirements for Chinese Text Layout 中文排版需求</a> — W3C</li>
+          <li><a href="https://www.bdadyslexia.org.uk/advice/employers/creating-a-dyslexia-friendly-workplace/dyslexia-friendly-style-guide" target="_blank" rel="noopener">Dyslexia Friendly Style Guide</a> — British Dyslexia Association</li>
+          <li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3823704/" target="_blank" rel="noopener">Enhanced Text Spacing Improves Reading Performance in Individuals with Macular Disease</a>（加寬字距行距後閱讀速度提升 26–46%）</li>
+          <li><a href="https://www.semanticscholar.org/paper/The-influence-of-reading-speed-and-line-length-on-Dyson-Haselgrove/602a53a86c84dcdf8b5024c3a2abd2950389b55a" target="_blank" rel="noopener">The influence of reading speed and line length on the effectiveness of reading from screen</a> — Dyson &amp; Haselgrove</li>
+          <li><a href="https://files.eric.ed.gov/fulltext/EJ1105535.pdf" target="_blank" rel="noopener">螢幕行距實驗回顧（單倍／雙倍／三倍間差異未達顯著）</a> — Contemporary Educational Technology</li>
+        </ul>
+      </div>
+    </section>
+
+    <p class="foot">
+      平台 token（Material 3、Apple HIG）為官方規格值，直接查表不做計算。Butterick、古典行寬導向、GRT、Baymard／UX 區間為公開準則，本站以其公開表述實作，行寬相依的部分為線性化近似。「本站自適應模型」是把上述文獻的共識綜合成一條可微調的公式，偏向手機情境，不是任何機構的官方建議 — 它給的是起點，最後一步請用上面的預覽用眼睛決定。
+    </p>
+  </main>
+</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const clamp = (v,a,b) => Math.min(b,Math.max(a,v));
+const r2 = v => Math.round(v*100)/100;
+const r3 = v => Math.round(v*1000)/1000;
+const r1 = v => Math.round(v*10)/10;
+const sgn = v => (v>0?'+':v<0?'−':'') + Math.abs(v).toFixed(3);
+const sgn2 = v => (v>0?'+':'−') + Math.abs(v).toFixed(2);
+
+/* ---------------- 字體與 x-height ---------------- */
+const FACES = [
+  {id:'notosanstc', name:'Noto Sans TC（思源黑體）', css:'"Noto Sans TC",sans-serif', xh:.536, cjk:true,
+   note:'x-height 0.536 — 偏大，行距需求高於一般西文黑體。'},
+  {id:'notoseriftc', name:'Noto Serif TC（思源宋體）', css:'"Noto Serif TC",serif', xh:.530, cjk:true,
+   note:'x-height 0.530 — 筆畫細，行距略寬可減少視覺糊化。'},
+  {id:'archivo', name:'Archivo（西文黑體）', css:'"Archivo",sans-serif', xh:.530, cjk:false,
+   note:'x-height 0.530 — 現代 grotesque 的典型值。'},
+  {id:'sf', name:'SF Pro / 系統字（估算）', css:'-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif', xh:.520, cjk:false,
+   note:'x-height 約 0.520 — Apple HIG 的 leading 就是照這個字體算的。'},
+  {id:'atkinson', name:'Atkinson Hyperlegible（可及性）', css:'"Atkinson Hyperlegible",sans-serif', xh:.540, cjk:false,
+   note:'x-height 0.540 — 為低視力設計，字面大、需要更多行距。'},
+  {id:'fraunces', name:'Fraunces（西文襯線）', css:'"Fraunces",serif', xh:.500, cjk:false,
+   note:'x-height 0.500 — 舊風襯線，字面小，可容忍較緊的行距。'},
+  {id:'mono', name:'JetBrains Mono（等寬）', css:'"JetBrains Mono",monospace', xh:.550, cjk:false,
+   note:'x-height 0.550 — 等寬字面大，程式碼行距別低於 1.45。'}
+];
+
+/* ---------------- 平台 token 表 ---------------- */
+const M3 = {
+  display:[['display-large',57,64],['display-medium',45,52],['display-small',36,44]],
+  headline:[['headline-large',32,40],['headline-medium',28,36],['headline-small',24,32]],
+  title:[['title-large',22,28],['title-medium',16,24],['title-small',14,20]],
+  body:[['body-large',16,24],['body-medium',14,20],['body-small',12,16]],
+  label:[['label-large',14,20],['label-medium',12,16],['label-small',11,16]]
+};
+const HIG = {
+  head:[['largeTitle',34,41],['title1',28,34],['title2',22,28],['title3',20,25]],
+  body:[['body',17,22],['callout',16,21],['subheadline',15,20]],
+  dense:[['subheadline',15,20],['footnote',13,18],['callout',16,21]],
+  small:[['footnote',13,18],['caption1',12,16],['caption2',11,13]]
+};
+function snapToken(list, size){
+  let best=list[0], bd=Infinity;
+  for(const t of list){ const d=Math.abs(t[1]-size); if(d<bd){bd=d; best=t;} }
+  return {name:best[0], size:best[1], lh:best[2], ratio:best[2]/best[1], off:bd};
+}
+function m3group(role,size){
+  if(role==='heading') return size>=36?M3.display:M3.headline;
+  if(role==='caption') return M3.label;
+  if(role==='uidense') return M3.title;
+  return M3.body;
+}
+function higgroup(role){
+  if(role==='heading') return HIG.head;
+  if(role==='caption') return HIG.small;
+  if(role==='uidense') return HIG.dense;
+  return HIG.body;
+}
+
+/* ---------------- 十套準則 ---------------- */
+const ADAPT_BASE = 1.50;
+function adaptiveTerms(p){
+  return [
+    {k:'base',  label:'網頁正文基準', v:ADAPT_BASE, base:true},
+    {k:'size',  label:'字級',       v:r3(clamp(-0.20*Math.log2(p.size/16), -0.28, 0.14))},
+    {k:'meas',  label:'行寬',       v:r3(clamp(0.13*Math.log2(p.measureEm/30), -0.10, 0.18))},
+    {k:'script',label:'文字系統',   v:p.script==='zh'?0.20:p.script==='mixed'?0.10:0},
+    {k:'xh',    label:'x-height',   v:r3(clamp(1.3*(p.xh-0.52), -0.09, 0.09))},
+    {k:'role',  label:'用途',       v:{longform:0.06,body:0,uidense:-0.10,caption:-0.04,heading:-0.16,code:0.02}[p.role]},
+    {k:'med',   label:'媒材',       v:{mobile:0.05,desktop:0,print:-0.08}[p.medium]},
+    {k:'dark',  label:'深底淺字',   v:p.onDark?0.03:0}
+  ];
+}
+function adaptive(p){
+  const t = adaptiveTerms(p);
+  let r = t.reduce((s,x)=>s+x.v,0);
+  let a11y = null;
+  if(p.a11y==='wcag' && r<1.5){ r=1.5; a11y='已提升至 WCAG 下限 1.5'; }
+  if(p.a11y==='dyslexia'){ const q=Math.max(r+0.08,1.60); if(q>r){ a11y='已套用閱讀障礙友善下限'; r=q; } }
+  return {ratio:clamp(r,1.05,2.05), terms:t, a11yNote:a11y};
+}
+
+const RULESETS = [
+  {
+    id:'adaptive', name:'本站自適應模型', org:'綜合文獻', scope:'手機優先 · 全參數相依',
+    src:'把下列各套的共識綜合成一條連續公式，對手機情境加權',
+    fn:p=>{ const a=adaptive(p); return {ratio:a.ratio, note:a.a11yNote}; }
+  },
+  {
+    id:'cjk', name:'中文／CJK 排版指引', org:'W3C CLReq · Typotheque', scope:'語系相依',
+    src:'漢字方塊字、筆畫密度高，實務建議 1.7–1.8（額外行距 0.5–1.0 em）',
+    fn:p=>{
+      let r = 1.75 + clamp(-0.18*Math.log2(p.size/16), -0.25, 0.12);
+      if(p.role==='heading') r -= 0.30;
+      else if(p.role==='uidense') r -= 0.15;
+      else if(p.role==='caption') r -= 0.05;
+      else if(p.role==='longform') r += 0.03;
+      if(p.script==='latin') r -= 0.18;
+      else if(p.script==='mixed') r -= 0.07;
+      return {ratio:clamp(r,1.20,2.05), note:p.script==='latin'?'此套為漢字而設，純西文會偏鬆':null};
+    }
+  },
+  {
+    id:'baymard', name:'UX 研究區間', org:'Baymard · Dyson & Haselgrove', scope:'行寬相依',
+    src:'受測者在行高低於 1.4 倍時出現閱讀困難；行寬超過 75 字元時需 1.6–1.7',
+    fn:p=>{
+      const c=p.latinCpl;
+      let r = c<=45 ? 1.45 : c<=75 ? 1.50 : clamp(1.60+0.004*(c-75),1.60,1.70);
+      if(p.size<14) r += 0.05;
+      if(p.role==='heading') r -= 0.22;
+      return {ratio:clamp(r,1.25,1.75), note:'下限 1.4 為硬性；此為 Latin 字元數導向'};
+    }
+  },
+  {
+    id:'wcag', name:'WCAG 2.2 文字間距', org:'W3C', scope:'固定門檻',
+    src:'SC 1.4.12：使用者覆寫成 1.5 倍行距時內容不得遺失 — 是「撐得住」而非「要設成」',
+    fn:()=>({ratio:1.5, note:'法規門檻值，不是最佳閱讀值'})
+  },
+  {
+    id:'material', name:'Material Design 3', org:'Google', scope:'查表 · 官方 token',
+    src:'15 個 type scale token 的官方字級／行高',
+    fn:p=>{
+      const t = snapToken(m3group(p.role,p.size), p.size);
+      return {ratio:t.ratio, token:t.name+' '+t.size+'/'+t.lh+'sp',
+              note:t.off>2?('最近 token 為 '+t.size+'sp，與你的字級差 '+r1(t.off)+'sp'):null};
+    }
+  },
+  {
+    id:'apple', name:'Apple HIG（iOS Dynamic Type）', org:'Apple', scope:'查表 · 官方 token',
+    src:'Dynamic Type 預設級距的字級與 leading，數值以 SF Pro 為基準',
+    fn:p=>{
+      const t = snapToken(higgroup(p.role), p.size);
+      return {ratio:t.ratio, token:t.name+' '+t.size+'/'+t.lh+'pt',
+              note:p.faceId!=='sf'?'官方值以 SF Pro 計算，換字體照抄易偏緊':(t.off>2?('最近 token 為 '+t.size+'pt'):null)};
+    }
+  },
+  {
+    id:'butterick', name:'Butterick 實用排版', org:'Matthew Butterick', scope:'固定區間',
+    src:'行距為字級的 120–145%，取中值 132.5%；為紙本與文件而寫',
+    fn:()=>({ratio:1.325, note:'區間 1.20–1.45，紙本導向'})
+  },
+  {
+    id:'classic', name:'古典行寬導向', org:'Bringhurst 傳統', scope:'行寬相依',
+    src:'行寬越長，行距越寬；本站以 45–90 字元線性化（1.28 + 0.0055 ×（字元數 − 45））',
+    fn:p=>({ratio:clamp(1.28+0.0055*(p.latinCpl-45),1.15,1.78),
+            note:p.medium==='mobile'?'紙本經驗，手機短行寬下會明顯偏緊':null})
+  },
+  {
+    id:'grt', name:'黃金比例排版 GRT', org:'Chris Pearson', scope:'固定 φ',
+    src:'核心假設：行高 ÷ 字級 = φ ≒ 1.618；完整 GRT 另含字級階梯與版寬反解',
+    fn:()=>({ratio:1.618, note:'不隨字級行寬變動，桌機文章導向'})
+  },
+  {
+    id:'bda', name:'閱讀障礙友善', org:'British Dyslexia Association', scope:'可及性強化',
+    src:'行距 ≥ 1.5、字級 ≥ 18px、字距放寬、行寬 ≤ 60 字元',
+    fn:p=>{
+      const a=adaptive(p).ratio;
+      return {ratio:clamp(Math.max(1.60,a+0.10),1.5,2.05),
+              note:p.size<18?'此套同時要求字級 ≥ 18px':'搭配字距 ≥ 0.035em'};
+    }
+  }
+];
+
+/* ---------------- 預覽內容 ---------------- */
+const SAMPLE = {
+  zh:['行距是版面的呼吸。字級決定單一個字有多大，行距決定眼睛從一行末端盪回下一行開頭時，還找不找得到路。',
+      '行距太緊，上一行的下伸部會擠壓下一行的上伸部，眼睛必須先解開這團視覺干擾才能辨認字形；行距太鬆，段落會散成一條條互不相干的橫線，視線在空白裡失去段落的重心。',
+      '手機的情況更特別：畫面窄、每行字少、回行次數多。行距若只照紙本經驗設定，讀起來往往偏緊。'],
+  mixed:['行距是版面的呼吸。字級決定單一個字有多大，行距（line-height）決定眼睛從一行末端盪回下一行開頭時，還找不找得到路。',
+      '手機上每行只有 20 到 26 個漢字，回行次數是紙本的數倍。Apple HIG 的 body 是 17/22 pt，Material 3 的 body-large 是 16/24 sp — 同樣叫正文，倍數卻差了 0.2。',
+      '所以別直接抄 token：先看字體的 x-height，再看你的實際行寬，最後用眼睛確認一次。'],
+  latin:['Leading is the page breathing. Point size decides how large a single letter is; leading decides whether the eye can still find its way when it swings back from the end of one line to the start of the next.',
+      'Set the lines too tight and descenders collide with the ascenders below them, so the reader untangles visual interference before recognising a shape. Set them too loose and the paragraph dissolves into unrelated stripes.',
+      'On a phone the measure is short and the eye returns far more often than it would on paper, so print-derived rules tend to run tight.']
+};
+
+/* ---------------- 情境預設 ---------------- */
+const PRESETS = [
+  {id:'zhlong', label:'手機・中文長文', s:{size:17,script:'zh',face:'notosanstc',role:'longform',device:390,pad:20,medium:'mobile',a11y:'wcag',onDark:false,set:'adaptive'}},
+  {id:'mixui',  label:'手機・中英混排 UI', s:{size:16,script:'mixed',face:'notosanstc',role:'body',device:390,pad:16,medium:'mobile',a11y:'wcag',onDark:false,set:'adaptive'}},
+  {id:'dense',  label:'手機・列表密集', s:{size:14,script:'mixed',face:'notosanstc',role:'uidense',device:390,pad:16,medium:'mobile',a11y:'none',onDark:false,set:'material'}},
+  {id:'head',   label:'手機・標題', s:{size:28,script:'zh',face:'notosanstc',role:'heading',device:390,pad:20,medium:'mobile',a11y:'none',onDark:false,set:'adaptive'}},
+  {id:'cap',    label:'手機・小字註解', s:{size:12,script:'mixed',face:'notosanstc',role:'caption',device:390,pad:16,medium:'mobile',a11y:'wcag',onDark:false,set:'adaptive'}},
+  {id:'game',   label:'遊戲對話框（深底）', s:{size:18,script:'zh',face:'notoseriftc',role:'longform',device:430,pad:32,medium:'mobile',a11y:'none',onDark:true,set:'cjk'}},
+  {id:'ios',    label:'照 iOS 規格', s:{size:17,script:'mixed',face:'sf',role:'body',device:390,pad:16,medium:'mobile',a11y:'none',onDark:false,set:'apple'}},
+  {id:'article',label:'桌機文章', s:{size:18,script:'mixed',face:'notoseriftc',role:'longform',device:1280,pad:400,medium:'desktop',a11y:'wcag',onDark:false,set:'adaptive'}},
+  {id:'a11y',   label:'可及性強化', s:{size:18,script:'zh',face:'atkinson',role:'longform',device:390,pad:16,medium:'mobile',a11y:'dyslexia',onDark:false,set:'bda'}}
+];
+
+/* ---------------- 狀態 ---------------- */
+const DEFAULTS = {size:16,script:'mixed',face:'notosanstc',role:'body',device:390,pad:16,
+  medium:'mobile',a11y:'wcag',onDark:false,snap4:false,set:'adaptive',grid:true,cmp:false,
+  cmpSets:['adaptive','apple','cjk'],ex:'css',preset:null};
+let S = Object.assign({},DEFAULTS);
+const KEY='leading-gauge-v1';
+try{ const raw=localStorage.getItem(KEY); if(raw) S=Object.assign({},DEFAULTS,JSON.parse(raw)); }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+
+/* ---------------- 參數推導 ---------------- */
+function params(){
+  const face = FACES.find(f=>f.id===S.face) || FACES[0];
+  const contentWidth = Math.max(60, S.device - S.pad*2);
+  const measureEm = contentWidth / S.size;
+  return {
+    size:S.size, script:S.script, role:S.role, medium:S.medium, a11y:S.a11y, onDark:S.onDark,
+    xh:face.xh, faceId:face.id, face:face,
+    contentWidth, measureEm,
+    latinCpl: measureEm*2.05,
+    hanPerLine: measureEm
+  };
+}
+function evalSet(id,p){
+  const rs = RULESETS.find(x=>x.id===id);
+  const out = rs.fn(p);
+  let ratio = out.ratio;
+  if(S.snap4){ const lh=Math.round(ratio*p.size/4)*4; ratio = lh/p.size; }
+  return {rs, ratio, raw:out.ratio, token:out.token||null, note:out.note||null,
+          lh: ratio*p.size};
+}
+function verdict(ratio,p){
+  const a = adaptive(p).ratio, d = ratio - a;
+  if(Math.abs(d)<=0.08) return {cls:'is-good',ic:'✓',t:'接近建議值'};
+  if(d<-0.25) return {cls:'is-crit',ic:'✕',t:'過緊'};
+  if(d<0)     return {cls:'is-warn',ic:'!',t:'偏緊 '+sgn2(d)};
+  if(d>0.25)  return {cls:'is-crit',ic:'✕',t:'過鬆'};
+  return {cls:'is-warn',ic:'!',t:'偏鬆 '+sgn2(d)};
+}
+function letterSpacing(p){
+  let ls = 0;
+  if(p.role==='caption'||p.role==='uidense') ls += 0.01;
+  if(p.onDark) ls += 0.005;
+  if(S.a11y==='dyslexia') ls = Math.max(ls,0.035);
+  return r3(ls);
+}
+function targetWidth(p){
+  const zh = p.script!=='latin';
+  const han = {longform:22,body:24,uidense:30,caption:30,heading:14,code:40}[p.role];
+  const cpl = {longform:66,body:60,uidense:75,caption:60,heading:40,code:80}[p.role];
+  return zh ? Math.round(han*p.size) : Math.round(cpl*0.49*p.size);
+}
+
+/* ---------------- 控制項初始化 ---------------- */
+const faceSel = $('#face');
+FACES.forEach(f=>{ const o=document.createElement('option'); o.value=f.id; o.textContent=f.name; faceSel.appendChild(o); });
+
+const presetHold = $('#presets');
+PRESETS.forEach(pr=>{
+  const b=document.createElement('button');
+  b.type='button'; b.className='chip-btn'; b.textContent=pr.label;
+  b.setAttribute('aria-pressed','false'); b.dataset.id=pr.id;
+  b.addEventListener('click',()=>{ Object.assign(S,pr.s); S.preset=pr.id; syncControls(); render(); });
+  presetHold.appendChild(b);
+});
+
+const EXPORTS = [['css','CSS'],['tw','Tailwind'],['swift','SwiftUI'],['compose','Compose'],
+                 ['flutter','Flutter'],['rn','React Native'],['xml','Android XML'],['json','Tokens']];
+const exTabs = $('#exTabs');
+EXPORTS.forEach(([id,label])=>{
+  const b=document.createElement('button');
+  b.type='button'; b.className='tab'; b.textContent=label; b.dataset.id=id;
+  b.setAttribute('role','tab'); b.setAttribute('aria-selected','false');
+  b.addEventListener('click',()=>{ S.ex=id; save(); renderExport(); });
+  exTabs.appendChild(b);
+});
+
+function syncControls(){
+  $('#size').value=S.size; $('#script').value=S.script; $('#face').value=S.face;
+  $('#role').value=S.role; $('#device').value=String(S.device); $('#pad').value=S.pad;
+  $('#a11y').value=S.a11y; $('#onDark').checked=S.onDark; $('#snap4').checked=S.snap4;
+  $('#medium').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===S.medium)));
+  $('#tGrid').setAttribute('aria-pressed',String(S.grid));
+  $('#tCmp').setAttribute('aria-pressed',String(S.cmp));
+  presetHold.querySelectorAll('.chip-btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===S.preset)));
+  exTabs.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.id===S.ex)));
+}
+function bind(sel,key,cast){
+  $(sel).addEventListener('input',e=>{
+    S[key]= cast ? cast(e.target.value) : e.target.value; S.preset=null;
+    presetHold.querySelectorAll('.chip-btn').forEach(b=>b.setAttribute('aria-pressed','false'));
+    render();
+  });
+}
+bind('#size','size',Number); bind('#pad','pad',Number); bind('#device','device',Number);
+bind('#script','script'); bind('#face','face'); bind('#role','role'); bind('#a11y','a11y');
+$('#onDark').addEventListener('change',e=>{S.onDark=e.target.checked; render();});
+$('#snap4').addEventListener('change',e=>{S.snap4=e.target.checked; render();});
+$('#medium').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-v]'); if(!b) return;
+  S.medium=b.dataset.v; syncControls(); render();
+});
+$('#tGrid').addEventListener('click',()=>{S.grid=!S.grid; syncControls(); render();});
+$('#tCmp').addEventListener('click',()=>{S.cmp=!S.cmp; syncControls(); render();});
+$('#reset').addEventListener('click',()=>{S=Object.assign({},DEFAULTS); syncControls(); render();});
+
+/* ---------------- 主要輸出 ---------------- */
+function renderReadout(p,sel){
+  $('#selName').textContent = sel.rs.name;
+  $('#heroRatio').textContent = sel.ratio.toFixed(3).replace(/0$/,'');
+  $('#heroSrc').innerHTML = '<b>'+sel.rs.org+'</b> · '+sel.rs.scope+'<br>'+sel.rs.src;
+
+  const ls = letterSpacing(p);
+  const psp = Math.round(sel.lh*0.75);
+  const tw = targetWidth(p);
+  const facts = [
+    ['行高 line-height', r1(sel.lh)+'<small>px</small>'],
+    ['CSS 寫法', sel.ratio.toFixed(3).replace(/0$/,'')],
+    ['段落間距', psp+'<small>px</small>'],
+    ['字距 letter-spacing', (ls?('+'+ls):'0')+'<small>em</small>'],
+    [p.script==='latin'?'每行字元數':'每行漢字數',
+      (p.script==='latin'? Math.round(p.latinCpl) : Math.floor(p.hanPerLine))+'<small>字</small>'],
+    ['建議寬度上限', tw+'<small>px</small>']
+  ];
+  $('#facts').innerHTML = facts.map(([k,v])=>'<div class="fact"><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('');
+
+  const fl=[]; const v=verdict(sel.ratio,p);
+  fl.push('<span class="flag '+v.cls+'"><i>'+v.ic+'</i>'+v.t+'</span>');
+  if(sel.token) fl.push('<span class="flag is-mute"><i>◇</i>'+sel.token+'</span>');
+  if(S.snap4 && Math.abs(sel.ratio-sel.raw)>0.001)
+    fl.push('<span class="flag is-mute"><i>⇥</i>已由 '+sel.raw.toFixed(3)+' 對齊 4dp 格</span>');
+  if(sel.ratio<1.5) fl.push('<span class="flag is-warn"><i>!</i>低於 WCAG 覆寫門檻 1.5，版面須撐得住使用者覆寫</span>');
+  if(p.script!=='latin' && sel.ratio<1.6 && p.role!=='heading' && p.role!=='uidense')
+    fl.push('<span class="flag is-warn"><i>!</i>中文正文低於 1.6，密度偏高</span>');
+  if(p.script!=='latin' && p.hanPerLine>34)
+    fl.push('<span class="flag is-warn"><i>!</i>每行 '+Math.floor(p.hanPerLine)+' 個漢字偏多，建議縮窄或加大字級</span>');
+  if(p.script==='latin' && p.latinCpl>90)
+    fl.push('<span class="flag is-warn"><i>!</i>行寬 '+Math.round(p.latinCpl)+' 字元超過 90，回行會吃力</span>');
+  if(p.medium==='mobile' && p.size<14 && (p.role==='body'||p.role==='longform'))
+    fl.push('<span class="flag is-crit"><i>✕</i>手機正文低於 14px</span>');
+  if(sel.note) fl.push('<span class="flag is-mute"><i>·</i>'+sel.note+'</span>');
+  $('#flags').innerHTML = fl.join('');
+}
+
+/* ---------------- 預覽 ---------------- */
+function buildDevice(p,ev,label){
+  const wrapEl=document.createElement('div'); wrapEl.className='dev';
+  const cap=document.createElement('p'); cap.className='dev-cap';
+  cap.innerHTML='<span>'+label+'</span><span class="num">'+ev.ratio.toFixed(3).replace(/0$/,'')+' · '+r1(ev.lh)+'px</span>';
+  wrapEl.appendChild(cap);
+
+  const body=document.createElement('div'); body.className='dev-body';
+  const gauge=document.createElement('div'); gauge.className='gauge';
+  const screen=document.createElement('div');
+  screen.className='screen '+(S.onDark?'on-dark':'on-light');
+  screen.style.width = S.device+'px';
+
+  const bar=document.createElement('div'); bar.className='screen-bar'; bar.innerHTML='<i></i>';
+  screen.appendChild(bar);
+
+  const txt=document.createElement('div');
+  txt.className='txt'+(S.grid?' show-grid':'');
+  txt.style.padding='4px '+S.pad+'px 16px';
+  txt.style.fontFamily=p.face.css;
+  txt.style.fontSize=p.size+'px';
+  txt.style.lineHeight=String(ev.ratio);
+  txt.style.letterSpacing=letterSpacing(p)+'em';
+  txt.style.fontWeight = p.role==='heading' ? '600' : '400';
+  txt.style.setProperty('--lh',ev.lh+'px');
+  txt.style.setProperty('--pspace',Math.round(ev.lh*0.75)+'px');
+  SAMPLE[S.script].forEach(t=>{ const el=document.createElement('p'); el.textContent=t; txt.appendChild(el); });
+  screen.appendChild(txt);
+
+  body.appendChild(gauge); body.appendChild(screen);
+  wrapEl.appendChild(body);
+  return {wrapEl, gauge, txt, lhPx:ev.lh, barH:22};
+}
+function drawGauge(g){
+  const h = g.txt.offsetHeight + g.barH;
+  g.gauge.style.height = h+'px';
+  const lh = g.lhPx, off = g.barH + 4;
+  const n = Math.floor((h-off)/lh);
+  let html='';
+  for(let i=0;i<=n;i++){
+    const y = off + i*lh;
+    const maj = i%5===0;
+    html += '<div class="gauge-t'+(maj?' maj':'')+'" style="top:'+y+'px; width:'+(maj?14:8)+'px"></div>';
+    if(maj && i>0) html += '<div class="gauge-n" style="top:'+y+'px">'+Math.round(i*lh)+'</div>';
+  }
+  g.gauge.innerHTML = html;
+}
+function renderStage(p){
+  const stage=$('#stage'); stage.innerHTML='';
+  stage.className='stage'+(S.cmp?' is-cmp':'');
+  const gs=[];
+  if(S.cmp){
+    const ids = S.cmpSets.length?S.cmpSets:[S.set];
+    ids.slice(0,3).forEach(id=>{
+      const ev=evalSet(id,p);
+      const g=buildDevice(p,ev,ev.rs.name);
+      stage.appendChild(g.wrapEl); gs.push(g);
+    });
+    $('#cmpHint').textContent = '並排比較中：勾選下方表格的「比較」欄可換人（最多三套）。';
+  }else{
+    const ev=evalSet(S.set,p);
+    const g=buildDevice(p,ev,ev.rs.name);
+    stage.appendChild(g.wrapEl); gs.push(g);
+    $('#cmpHint').textContent = '';
+  }
+  requestAnimationFrame(()=>gs.forEach(drawGauge));
+}
+
+/* ---------------- 準則表 ---------------- */
+const LO=1.0, HI=2.1;
+function pct(r){ return clamp((r-LO)/(HI-LO),0,1)*100; }
+function renderTable(p){
+  const a = adaptive(p).ratio;
+  const rows = RULESETS.map(rs=>{
+    const ev=evalSet(rs.id,p); const v=verdict(ev.ratio,p);
+    const isSel = rs.id===S.set;
+    const inCmp = S.cmpSets.indexOf(rs.id)>=0;
+    const dots = '<div class="dot'+(isSel?' is-sel':'')+'" style="left:'+pct(ev.ratio)+'%" '+
+      'title="'+rs.name+' '+ev.ratio.toFixed(3)+'"></div>';
+    return '<tr class="'+(isSel?'is-sel':'')+'" data-id="'+rs.id+'">'+
+      '<td><button type="button" class="row-pick"><span class="set-name">'+rs.name+'</span>'+
+        '<span class="set-meta">'+rs.org+' · '+rs.scope+'</span>'+
+        (ev.token?'<span class="set-token">'+ev.token+'</span>':'')+'</button></td>'+
+      '<td class="dot-cell"><div class="dotplot">'+
+        '<div class="axis"></div>'+
+        '<div class="band" style="left:'+pct(a-0.08)+'%; width:'+(pct(a+0.08)-pct(a-0.08))+'%"></div>'+
+        dots+'</div></td>'+
+      '<td class="c-num">'+ev.ratio.toFixed(3).replace(/0$/,'')+'</td>'+
+      '<td class="c-num">'+r1(ev.lh)+' px</td>'+
+      '<td><span class="flag '+v.cls+'"><i>'+v.ic+'</i>'+v.t+'</span></td>'+
+      '<td><label class="cmp-box"><input type="checkbox" data-cmp="'+rs.id+'"'+(inCmp?' checked':'')+'></label></td>'+
+    '</tr>';
+  }).join('');
+  $('#setRows').innerHTML = rows;
+}
+$('#setRows').addEventListener('click',e=>{
+  const cb=e.target.closest('input[data-cmp]');
+  if(cb){
+    const id=cb.dataset.cmp; const i=S.cmpSets.indexOf(id);
+    if(cb.checked){ if(i<0){ S.cmpSets.push(id); if(S.cmpSets.length>3) S.cmpSets.shift(); } }
+    else if(i>=0) S.cmpSets.splice(i,1);
+    render(); return;
+  }
+  const tr=e.target.closest('tr[data-id]');
+  if(tr){ S.set=tr.dataset.id; render(); }
+});
+
+/* ---------------- 組成分解 ---------------- */
+function renderTerms(p){
+  const a = adaptive(p);
+  const maxAbs = Math.max(0.30, ...a.terms.filter(t=>!t.base).map(t=>Math.abs(t.v)));
+  const rows = a.terms.map(t=>{
+    if(t.base){
+      return '<div class="term is-base"><dt>'+t.label+'</dt>'+
+        '<dd style="grid-column:2 / span 2">'+t.v.toFixed(2)+'</dd></div>';
+    }
+    const w = Math.abs(t.v)/maxAbs*50;
+    const bar = t.v===0 ? '' :
+      '<i style="'+(t.v>0?('left:50%; width:'+w+'%; background:var(--pos)'):('right:50%; width:'+w+'%; background:var(--neg)'))+'"></i>';
+    return '<div class="term"><dt>'+t.label+'</dt>'+
+      '<div class="bar"><div class="zero" style="left:50%"></div>'+bar+'</div>'+
+      '<dd>'+(t.v===0?'0':sgn(t.v))+'</dd></div>';
+  }).join('');
+  const tot = '<div class="term is-total"><dt>建議倍數</dt><div class="bar" style="background:transparent"></div>'+
+    '<dd>'+a.ratio.toFixed(3).replace(/0$/,'')+'</dd></div>'+
+    (a.a11yNote?'<p class="ctl-hint" style="margin-top:6px; color:var(--warn)">'+a.a11yNote+'</p>':'');
+  $('#terms').innerHTML = rows + tot;
+}
+
+/* ---------------- 曲線圖 ---------------- */
+const CH={w:760,h:300,l:52,r:74,t:30,b:40};
+const SZ_MIN=10, SZ_MAX=40, R_MIN=1.0, R_MAX=2.1;
+function cx(s){ return CH.l + (s-SZ_MIN)/(SZ_MAX-SZ_MIN)*(CH.w-CH.l-CH.r); }
+function cy(r){ return CH.t + (1-(r-R_MIN)/(R_MAX-R_MIN))*(CH.h-CH.t-CH.b); }
+function curve(id,p){
+  const pts=[];
+  for(let s=SZ_MIN;s<=SZ_MAX;s+=1){
+    const q=Object.assign({},p,{size:s, measureEm:p.contentWidth/s,
+      latinCpl:(p.contentWidth/s)*2.05, hanPerLine:p.contentWidth/s});
+    pts.push([s, evalSet(id,q).ratio]);
+  }
+  return pts;
+}
+function path(pts){ return pts.map((d,i)=>(i?'L':'M')+cx(d[0]).toFixed(1)+' '+cy(d[1]).toFixed(1)).join(' '); }
+function renderChart(p){
+  const svg=$('#chart'); let g='';
+  const mono='font-family:var(--mono);font-variant-numeric:tabular-nums;';
+  g += '<title id="chartTitle">選定準則與其餘九套在字級 10–40px 下的行距倍數</title>';
+
+  for(let i=0;i<=5;i++){
+    const r = 1.0 + i*0.22;
+    g += '<line x1="'+CH.l+'" y1="'+cy(r).toFixed(1)+'" x2="'+(CH.w-CH.r)+'" y2="'+cy(r).toFixed(1)+
+         '" style="stroke:var(--rule);stroke-width:1"/>';
+    g += '<text x="'+(CH.l-9)+'" y="'+(cy(r)+4).toFixed(1)+'" text-anchor="end" '+
+         'style="'+mono+'font-size:11px;fill:var(--ink3)">'+r.toFixed(2)+'</text>';
+  }
+  [10,14,17,20,24,28,34,40].forEach(s=>{
+    g += '<text x="'+cx(s).toFixed(1)+'" y="'+(CH.h-CH.b+18)+'" text-anchor="middle" '+
+         'style="'+mono+'font-size:11px;fill:var(--ink3)">'+s+'</text>';
+  });
+  g += '<text x="'+((CH.l+CH.w-CH.r)/2).toFixed(0)+'" y="'+(CH.h-4)+'" text-anchor="middle" '+
+       'style="font-size:11px;fill:var(--ink3)">字級 px</text>';
+
+  g += '<line x1="'+CH.l+'" y1="'+cy(1.5).toFixed(1)+'" x2="'+(CH.w-CH.r)+'" y2="'+cy(1.5).toFixed(1)+
+       '" style="stroke:var(--ink3);stroke-width:1;stroke-dasharray:5 4"/>';
+  g += '<text x="'+(CH.w-CH.r+6)+'" y="'+(cy(1.5)-6).toFixed(1)+'" '+
+       'style="font-size:10.5px;fill:var(--ink3)">WCAG 1.5</text>';
+
+  RULESETS.filter(r=>r.id!==S.set).forEach(rs=>{
+    g += '<path d="'+path(curve(rs.id,p))+'" style="fill:none;stroke:var(--ctx);stroke-width:1" '+
+         'stroke-linecap="round"><title>'+rs.name+'</title></path>';
+  });
+
+  const selPts = curve(S.set,p);
+  const nm = RULESETS.find(r=>r.id===S.set).name;
+  g += '<path d="'+path(selPts)+'" style="fill:none;stroke:var(--accent);stroke-width:2" '+
+       'stroke-linejoin="round" stroke-linecap="round"/>';
+  const last=selPts[selPts.length-1];
+  g += '<circle cx="'+cx(last[0]).toFixed(1)+'" cy="'+cy(last[1]).toFixed(1)+'" r="4" '+
+       'style="fill:var(--accent);stroke:var(--surface);stroke-width:2"/>';
+  g += '<text x="'+(CH.w-CH.r+6)+'" y="'+(cy(last[1])+4).toFixed(1)+'" '+
+       'style="font-size:11px;font-weight:600;fill:var(--accent)">'+
+       (nm.length>6?nm.slice(0,6)+'…':nm)+'</text>';
+
+  const now=selPts.find(d=>d[0]===Math.round(S.size));
+  if(now){
+    g += '<line x1="'+cx(now[0]).toFixed(1)+'" y1="'+CH.t+'" x2="'+cx(now[0]).toFixed(1)+'" y2="'+(CH.h-CH.b)+
+         '" style="stroke:var(--accent);stroke-width:1;stroke-dasharray:2 3;opacity:.55"/>';
+    g += '<circle cx="'+cx(now[0]).toFixed(1)+'" cy="'+cy(now[1]).toFixed(1)+'" r="5" '+
+         'style="fill:var(--accent);stroke:var(--surface);stroke-width:2"/>';
+    g += '<text x="'+cx(now[0]).toFixed(1)+'" y="'+(CH.t-6)+'" text-anchor="middle" '+
+         'style="'+mono+'font-size:10.5px;fill:var(--accent)">你的 '+S.size+'px</text>';
+  }
+  svg.innerHTML=g;
+
+  const sizes=[12,14,16,17,18,20,24,28,32];
+  let t='<thead><tr><th>字級 px</th><th>倍數</th><th>行高 px</th></tr></thead><tbody>';
+  sizes.forEach(s=>{
+    const pt=selPts.find(d=>d[0]===s);
+    if(pt) t+='<tr><td>'+s+'</td><td>'+pt[1].toFixed(3)+'</td><td>'+r1(pt[1]*s)+'</td></tr>';
+  });
+  $('#curveTable').innerHTML=t+'</tbody>';
+}
+const tip=$('#chartTip');
+$('#chartHold').addEventListener('pointermove',e=>{
+  const svg=$('#chart'), box=svg.getBoundingClientRect();
+  const sx=(e.clientX-box.left)/box.width*CH.w;
+  if(sx<CH.l||sx>CH.w-CH.r){ tip.classList.remove('on'); return; }
+  const s=Math.round(SZ_MIN+(sx-CH.l)/(CH.w-CH.l-CH.r)*(SZ_MAX-SZ_MIN));
+  const p=params();
+  const q=Object.assign({},p,{size:s,measureEm:p.contentWidth/s,latinCpl:(p.contentWidth/s)*2.05,hanPerLine:p.contentWidth/s});
+  const ev=evalSet(S.set,q);
+  tip.innerHTML='<b>字級 '+s+' px</b>'+
+    '<div class="r"><span>'+ev.rs.name+'</span><span>'+ev.ratio.toFixed(3)+'</span></div>'+
+    '<div class="r"><span>行高</span><span>'+r1(ev.ratio*s)+' px</span></div>';
+  const hold=$('#chartHold'), hb=hold.getBoundingClientRect();
+  tip.style.left=(clamp(e.clientX-hb.left+12,0,hb.width-150)+hold.scrollLeft)+'px';
+  tip.style.top=Math.max(0,e.clientY-hb.top-52)+'px';
+  tip.classList.add('on');
+});
+$('#chartHold').addEventListener('pointerleave',()=>tip.classList.remove('on'));
+
+/* ---------------- 輸出片段 ---------------- */
+function renderExport(){
+  const p=params(), ev=evalSet(S.set,p);
+  const rr=ev.ratio.toFixed(3).replace(/0$/,''), lh=r1(ev.lh), sz=S.size;
+  const ls=letterSpacing(p), psp=Math.round(ev.lh*0.75), tw=targetWidth(p);
+  const sfDefault=r1(sz*1.25);
+  const code={
+    css:
+`/* ${ev.rs.name} · ${S.script==='latin'?'Latin':'中文/混排'} · ${p.role} */
+.body-text{
+  font-size: ${sz}px;
+  line-height: ${rr};            /* ${lh}px */${ls?`
+  letter-spacing: ${ls}em;`:''}
+  max-width: ${tw}px;             /* ${p.script==='latin'?Math.round(tw/(0.49*sz))+' 字元':Math.round(tw/sz)+' 漢字'}/行 */
+}
+.body-text p + p{ margin-block-start: ${psp}px; }`,
+    tw:
+`<!-- ${ev.rs.name} -->
+<p class="text-[${sz}px] leading-[${rr}]${ls?` tracking-[${ls}em]`:''} max-w-[${tw}px]">…</p>
+
+/* tailwind.config.js */
+fontSize: { body: ['${sz}px', { lineHeight: '${rr}'${ls?`, letterSpacing: '${ls}em'`:''} }] }`,
+    swift:
+`// ${ev.rs.name}
+// SwiftUI 的 lineSpacing 是「額外」間距，不是總行高
+Text(bodyText)
+    .font(.system(size: ${sz}))
+    .lineSpacing(${r1(ev.lh - sz*1.25)})   // 目標行高 ${lh} − SF 預設約 ${sfDefault}（估算）
+    .frame(maxWidth: ${tw})
+
+// UIKit 精確做法：直接指定 paragraphStyle
+let ps = NSMutableParagraphStyle()
+ps.minimumLineHeight = ${lh}
+ps.maximumLineHeight = ${lh}`,
+    compose:
+`// ${ev.rs.name}
+Text(
+    text = bodyText,
+    style = TextStyle(
+        fontSize = ${sz}.sp,
+        lineHeight = ${lh}.sp,${ls?`
+        letterSpacing = ${ls}.em,`:''}
+        lineHeightStyle = LineHeightStyle(
+            alignment = LineHeightStyle.Alignment.Center,
+            trim = LineHeightStyle.Trim.None
+        )
+    )
+)`,
+    flutter:
+`// ${ev.rs.name} — Flutter 的 height 就是倍數本身
+Text(
+  bodyText,
+  style: TextStyle(
+    fontSize: ${sz},
+    height: ${rr},${ls?`
+    letterSpacing: ${r2(ls*sz)},   // ${ls}em`:''}
+  ),
+)`,
+    rn:
+`// ${ev.rs.name} — RN 的 lineHeight 是總行高（px）
+const styles = StyleSheet.create({
+  body: {
+    fontSize: ${sz},
+    lineHeight: ${lh},${ls?`
+    letterSpacing: ${r2(ls*sz)},`:''}
+    maxWidth: ${tw},
+  },
+});`,
+    xml:
+`<!-- ${ev.rs.name} -->
+<TextView
+    android:textSize="${sz}sp"
+    android:lineHeight="${Math.round(ev.lh)}sp" />   <!-- API 28+ -->
+
+<!-- 舊版 API：改用額外間距 -->
+<TextView
+    android:textSize="${sz}sp"
+    android:lineSpacingExtra="${r1(ev.lh - sz*1.2)}sp" />`,
+    json:
+`{
+  "$ruleset": "${ev.rs.name}",
+  "context": { "script": "${S.script}", "role": "${p.role}", "medium": "${S.medium}",
+               "device": ${S.device}, "padding": ${S.pad}, "face": "${p.face.id}" },
+  "type": {
+    "fontSize": { "value": ${sz}, "unit": "px" },
+    "lineHeight": { "ratio": ${rr}, "px": ${lh} },
+    "letterSpacing": { "value": ${ls}, "unit": "em" },
+    "paragraphSpacing": { "value": ${psp}, "unit": "px" },
+    "maxWidth": { "value": ${tw}, "unit": "px" }
+  },
+  "measure": { "em": ${r1(p.measureEm)},
+               "latinCharsPerLine": ${Math.round(p.latinCpl)},
+               "hanCharsPerLine": ${Math.floor(p.hanPerLine)} }
+}`
+  };
+  $('#exCode').textContent = code[S.ex]||code.css;
+  exTabs.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.id===S.ex)));
+}
+$('#copyBtn').addEventListener('click',async()=>{
+  const b=$('#copyBtn');
+  try{ await navigator.clipboard.writeText($('#exCode').textContent); b.textContent='已複製'; }
+  catch(e){ b.textContent='請手動選取複製'; }
+  setTimeout(()=>{b.textContent='複製';},1600);
+});
+
+/* ---------------- render ---------------- */
+function render(){
+  const p=params();
+  $('#sizeOut').textContent=S.size+' px';
+  $('#padOut').textContent=S.pad+' px';
+  $('#faceHint').textContent=p.face.note;
+  $('#measureOut').innerHTML='內容寬 <b class="num">'+Math.round(p.contentWidth)+'</b> px　·　'+
+    '<b class="num">'+r1(p.measureEm)+'</b> em　·　約 <b class="num">'+
+    (S.script==='latin'?Math.round(p.latinCpl)+'</b> 西文字元':Math.floor(p.hanPerLine)+'</b> 個漢字')+'／行';
+  if(!S.cmpSets.length) S.cmpSets=[S.set];
+  const sel=evalSet(S.set,p);
+  renderReadout(p,sel);
+  renderStage(p);
+  renderTable(p);
+  renderTerms(p);
+  renderChart(p);
+  renderExport();
+  save();
+}
+syncControls();
+render();
+let rAF=0;
+window.addEventListener('resize',()=>{
+  if(rAF) return;
+  rAF=requestAnimationFrame(()=>{ rAF=0; renderStage(params()); });
+});
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>renderStage(params()));
+})();
+</script>
+
+</body>
+</html>
